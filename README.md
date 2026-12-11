@@ -56,7 +56,7 @@ python3 python/figuras.py
 | Picos v2 (proposta) | 0,827 | **0,836** | 0,720 | 0,346 |
 | Durall + v2 | **0,906** | 0,698 | **0,857** | 0,404 |
 
-Em JPEG nativo o método **não** é confiável: a compressão cria a mesma grade em fotos reais.
+Em JPEG nativo o método **não** é confiável: parte das fotos reais da OpenFake exibe picos nas mesmas frequências, e a origem não está confirmada.
 A pasta `v1/` guarda os experimentos iniciais (750 imagens).
 
 ![Mapas de picos](resultados/v2/mapas.png)

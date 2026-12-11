@@ -12,10 +12,10 @@
 \begin{document}
 \maketitle
 \begin{resumo}
-Geradores de imagens deixam traços periódicos no espectro de Fourier. Durall et al. (2020) os detectam pela média azimutal, que dilui picos isolados. Este trabalho propõe medir esses picos com \textit{top-hat} morfológico e avalia 9.761 imagens de 21 geradores. A combinação com o método de referência eleva a AUC de 0,846 para 0,906. Ao retirar do treino a base de fotos RAISE, o método de referência cai a 0,454, enquanto os picos, sem os harmônicos $N/2$ ligados à câmera, mantêm 0,836. Em JPEG nativo, porém, a proposta falha (0,346), pois a compressão cria a mesma grade em fotos reais.
+Geradores de imagens deixam traços periódicos no espectro de Fourier. Durall et al. (2020) os detectam pela média azimutal, que dilui picos isolados. Este trabalho propõe medir esses picos com \textit{top-hat} morfológico e avalia 9.761 imagens de 21 geradores. A combinação com o método de referência eleva a AUC de 0,846 para 0,906. Ao retirar do treino a base de fotos RAISE, o método de referência cai a 0,454, enquanto os picos, sem os harmônicos $N/2$ ligados à câmera, mantêm 0,836. Em JPEG nativo, porém, a proposta falha (0,346): parte das fotos reais exibe picos nas mesmas frequências.
 \end{resumo}
 \begin{abstract}
-Image generators leave periodic traces in the Fourier spectrum. Durall et al. (2020) detect them with an azimuthal average, which dilutes isolated peaks. We measure these peaks with a morphological top-hat and evaluate 9,761 images from 21 generators. Combining both raises AUC from 0.846 to 0.906. When the RAISE photos are left out of training, the reference method drops to 0.454, while our peaks, without the camera-related $N/2$ harmonics, keep 0.836. On native JPEG, however, the proposal fails (0.346), since compression creates the same grid in real photos.
+Image generators leave periodic traces in the Fourier spectrum. Durall et al. (2020) detect them with an azimuthal average, which dilutes isolated peaks. We measure these peaks with a morphological top-hat and evaluate 9,761 images from 21 generators. Combining both raises AUC from 0.846 to 0.906. When the RAISE photos are left out of training, the reference method drops to 0.454, while our peaks, without the camera-related $N/2$ harmonics, keep 0.836. On native JPEG, however, the proposal fails (0.346): some real photos show peaks at the same frequencies.
 \end{abstract}
 
 \section{Introdução}
@@ -93,12 +93,14 @@ Picos v2 & 0,833 & 0,796 & 0,756 & 0,735 & 0,720 & 0,661 & 0,707 & 0,708 & 0,514
 Durall + v2 & \textbf{0,911} & \textbf{0,895} & \textbf{0,880} & \textbf{0,867} & \textbf{0,857} & \textbf{0,819} & \textbf{0,848} & \textbf{0,839} & 0,610\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{Teste externo.} Na OpenFake, o detector treinado na base controlada falha: AUC de 0,661 (Durall), 0,346 (picos v2) e 0,404 (combinação). Abaixo de 0,5, a resposta se inverte, e a Figura~\ref{fig:mapas} mostra por quê: \emph{fotos reais em JPEG exibem a grade $kN/8$ completa}, pois a compressão usa blocos $8\times8$. Treinando na própria OpenFake, a combinação chega a 0,882, mas pode estar aprendendo diferenças no histórico de compressão.
+\textbf{Teste externo.} Na OpenFake, o detector treinado na base controlada falha: AUC de 0,661 (Durall), 0,346 (picos v2) e 0,404 (combinação). Abaixo de 0,5, a resposta se inverte, e a Figura~\ref{fig:mapas} traz um indício: parte das fotos reais da OpenFake exibe a grade $kN/8$ completa. O JPEG é a explicação natural, por usar blocos $8\times8$, mas recomprimir as imagens na qualidade estimada quase não recriou essa grade, e sua origem segue em aberto. Treinando na própria OpenFake, a combinação chega a 0,882, mas a base é enviesada: a qualidade JPEG estimada, sozinha, separa as classes com AUC de 0,891.
+
+\textbf{Tentativa de separação.} Descontar a grade por recompressão, variante fixada antes do teste, não ajudou (0,403 na OpenFake). Entre as 12 variantes exploradas, usar razões entre grupos de harmônicos, treinadas com JPEG, elevou a AUC na OpenFake a 0,782 (v2 no mesmo protocolo: 0,409), mas a reduziu de 0,825 para 0,671 sem JPEG. O ganho é exploratório e pode refletir em parte o viés de compressão.
 
 \textbf{Limitações.} Em JPEG nativo o método não é utilizável sem novo treino; a origem Bayer do pico é inferida; a variante v2 foi escolhida na própria base controlada; e recortes centrais ignoram o resto da imagem.
 
 \section{Considerações finais e trabalhos futuros}
-O método de referência foi reproduzido, e os picos morfológicos o complementam. O principal aprendizado é metodológico: a avaliação em uma só base real esconde que o detector pode reconhecer a câmera, e a interpretabilidade do descritor permitiu achar e corrigir essa causa. O limite da abordagem é o JPEG, cuja grade coincide com a dos geradores. Trabalhos futuros: estimar e remover a grade do JPEG antes da análise, abster-se de decidir quando ela for detectada e analisar a imagem inteira.
+O método de referência foi reproduzido, e os picos morfológicos o complementam. O principal aprendizado é metodológico: a avaliação em uma só base real esconde que o detector pode reconhecer a câmera, e a interpretabilidade do descritor permitiu achar e corrigir essa causa. O limite da abordagem são as imagens JPEG, em que os picos deixam de ser exclusivos dos geradores. Trabalhos futuros: esclarecer a origem da grade em fotos JPEG, confirmar as razões entre harmônicos em bases sem viés de compressão e analisar a imagem inteira.
 
 {\small\textbf{Declaração de uso de IA.} Utilizou-se o Claude Code (Anthropic) na implementação, na execução dos experimentos e na redação, a partir da proposta do autor, que responde pelo conteúdo.}
 
