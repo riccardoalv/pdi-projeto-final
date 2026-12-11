@@ -12,14 +12,17 @@ function r = analisar_imagem(arq, saida)
     G = carregar_cinza(arq, p);
     res = residuo_ruido(G);
     P = espectro_medio(res, p.N, true);
-    [d, M, T, S] = descritor_picos(P, p);
+    [M, T, S] = segmentar_picos(P, p);
+    if rows(G) < 512
+        error("A ferramenta precisa de imagens com pelo menos 512x512.");
+    end
+    [~, d] = harmonicos(espectro_medio(res, 512, true), p);
     az = media_azimutal(espectro_medio(G, p.N, false));
     sig = @(x) 1 / (1 + exp(-x));
     r.azimutal = sig(pontuar("azimutal", az));
     r.picos = sig(pontuar("picos", d));
     r.combinado = sig(pontuar("combinado", [az, d]));
-    r.n_picos = d(1);
-    r.n_harmonicos = d(3);
+    [~, r.n_picos] = bwlabel(M, 8);
 
     if r.combinado > 0.5
         v = "indicios de IA";
@@ -27,7 +30,7 @@ function r = analisar_imagem(arq, saida)
         v = "sem indicios de IA";
     end
     printf("%s\n  azimutal %.2f | picos %.2f | combinado %.2f -> %s\n", arq, r.azimutal, r.picos, r.combinado, v);
-    printf("  %d picos segmentados, %d sobre a grade kN/8\n", r.n_picos, r.n_harmonicos);
+    printf("  %d picos segmentados\n", r.n_picos);
 
     n01 = @(E) min(max((E - prctile(E(:), 1)) / (prctile(E(:), 99.8) - prctile(E(:), 1) + eps), 0), 1);
     f = figure("visible", "off", "position", [0 0 1500 340]);

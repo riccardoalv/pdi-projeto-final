@@ -1,0 +1,73 @@
+protocolo,gerador,metodo,n,AUC
+treino limpo,off_ernie-image-turbo,Durall (azimutal),58,0.7655
+treino limpo,off_flux,Durall (azimutal),600,0.7801
+treino limpo,off_gpt-image-1,Durall (azimutal),284,0.6488
+treino limpo,off_gpt-image-2,Durall (azimutal),52,0.7727
+treino limpo,off_illustrious,Durall (azimutal),567,0.5351
+treino limpo,off_recraft-v3,Durall (azimutal),117,0.8471
+treino limpo,off_seedream-v5,Durall (azimutal),62,0.2101
+treino limpo,off_sora-2,Durall (azimutal),52,0.7311
+treino limpo,off_z-image-turbo,Durall (azimutal),600,0.6499
+treino com JPEG,off_ernie-image-turbo,Durall (azimutal),58,0.7351
+treino com JPEG,off_flux,Durall (azimutal),600,0.7577
+treino com JPEG,off_gpt-image-1,Durall (azimutal),284,0.6209
+treino com JPEG,off_gpt-image-2,Durall (azimutal),52,0.7475
+treino com JPEG,off_illustrious,Durall (azimutal),567,0.5177
+treino com JPEG,off_recraft-v3,Durall (azimutal),117,0.8384
+treino com JPEG,off_seedream-v5,Durall (azimutal),62,0.2224
+treino com JPEG,off_sora-2,Durall (azimutal),52,0.7028
+treino com JPEG,off_z-image-turbo,Durall (azimutal),600,0.6419
+treino limpo,off_ernie-image-turbo,Picos v1 (com N/2),58,0.4252
+treino limpo,off_flux,Picos v1 (com N/2),600,0.5277
+treino limpo,off_gpt-image-1,Picos v1 (com N/2),284,0.5895
+treino limpo,off_gpt-image-2,Picos v1 (com N/2),52,0.5054
+treino limpo,off_illustrious,Picos v1 (com N/2),567,0.2547
+treino limpo,off_recraft-v3,Picos v1 (com N/2),117,0.2044
+treino limpo,off_seedream-v5,Picos v1 (com N/2),62,0.3772
+treino limpo,off_sora-2,Picos v1 (com N/2),52,0.2977
+treino limpo,off_z-image-turbo,Picos v1 (com N/2),600,0.3450
+treino com JPEG,off_ernie-image-turbo,Picos v1 (com N/2),58,0.5803
+treino com JPEG,off_flux,Picos v1 (com N/2),600,0.7856
+treino com JPEG,off_gpt-image-1,Picos v1 (com N/2),284,0.7106
+treino com JPEG,off_gpt-image-2,Picos v1 (com N/2),52,0.7201
+treino com JPEG,off_illustrious,Picos v1 (com N/2),567,0.3365
+treino com JPEG,off_recraft-v3,Picos v1 (com N/2),117,0.2565
+treino com JPEG,off_seedream-v5,Picos v1 (com N/2),62,0.4526
+treino com JPEG,off_sora-2,Picos v1 (com N/2),52,0.3926
+treino com JPEG,off_z-image-turbo,Picos v1 (com N/2),600,0.4954
+treino limpo,off_ernie-image-turbo,Picos v2 (sem N/2),58,0.3472
+treino limpo,off_flux,Picos v2 (sem N/2),600,0.4508
+treino limpo,off_gpt-image-1,Picos v2 (sem N/2),284,0.4990
+treino limpo,off_gpt-image-2,Picos v2 (sem N/2),52,0.3711
+treino limpo,off_illustrious,Picos v2 (sem N/2),567,0.2168
+treino limpo,off_recraft-v3,Picos v2 (sem N/2),117,0.1815
+treino limpo,off_seedream-v5,Picos v2 (sem N/2),62,0.3433
+treino limpo,off_sora-2,Picos v2 (sem N/2),52,0.3092
+treino limpo,off_z-image-turbo,Picos v2 (sem N/2),600,0.3249
+treino com JPEG,off_ernie-image-turbo,Picos v2 (sem N/2),58,0.3771
+treino com JPEG,off_flux,Picos v2 (sem N/2),600,0.5269
+treino com JPEG,off_gpt-image-1,Picos v2 (sem N/2),284,0.5382
+treino com JPEG,off_gpt-image-2,Picos v2 (sem N/2),52,0.4094
+treino com JPEG,off_illustrious,Picos v2 (sem N/2),567,0.2268
+treino com JPEG,off_recraft-v3,Picos v2 (sem N/2),117,0.1805
+treino com JPEG,off_seedream-v5,Picos v2 (sem N/2),62,0.3724
+treino com JPEG,off_sora-2,Picos v2 (sem N/2),52,0.3431
+treino com JPEG,off_z-image-turbo,Picos v2 (sem N/2),600,0.3677
+treino limpo,off_ernie-image-turbo,Durall + picos v2,58,0.4325
+treino limpo,off_flux,Durall + picos v2,600,0.5383
+treino limpo,off_gpt-image-1,Durall + picos v2,284,0.5705
+treino limpo,off_gpt-image-2,Durall + picos v2,52,0.4662
+treino limpo,off_illustrious,Durall + picos v2,567,0.2269
+treino limpo,off_recraft-v3,Durall + picos v2,117,0.3315
+treino limpo,off_seedream-v5,Durall + picos v2,62,0.2222
+treino limpo,off_sora-2,Durall + picos v2,52,0.3835
+treino limpo,off_z-image-turbo,Durall + picos v2,600,0.3867
+treino com JPEG,off_ernie-image-turbo,Durall + picos v2,58,0.5078
+treino com JPEG,off_flux,Durall + picos v2,600,0.6535
+treino com JPEG,off_gpt-image-1,Durall + picos v2,284,0.6399
+treino com JPEG,off_gpt-image-2,Durall + picos v2,52,0.5682
+treino com JPEG,off_illustrious,Durall + picos v2,567,0.2536
+treino com JPEG,off_recraft-v3,Durall + picos v2,117,0.4210
+treino com JPEG,off_seedream-v5,Durall + picos v2,62,0.2128
+treino com JPEG,off_sora-2,Durall + picos v2,52,0.4611
+treino com JPEG,off_z-image-turbo,Durall + picos v2,600,0.4624

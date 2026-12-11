@@ -1,0 +1,141 @@
+                assinatura  AUC_fora
+0          contraste N=128     0.771
+1            top-hat N=128     0.779
+2  contraste+top-hat N=128     0.768
+3          contraste N=256     0.813
+4            top-hat N=256     0.815
+5  contraste+top-hat N=256     0.813
+6          contraste N=512     0.822
+7            top-hat N=512     0.822
+8  contraste+top-hat N=512     0.820
+v2 = top-hat N=512
+                metodo  IC_inf  IC_sup    AUC     AP  acuracia  precisao  revocacao  especificidade     F1    MCC    EER  TPR_FPR5  TPR_FPR1  Brier  n_real  n_IA    VN   FP    FN    VP
+0    Durall (azimutal)   0.832   0.858  0.846  0.836     0.771     0.767      0.777           0.765  0.772  0.542  0.230     0.416     0.150  0.160    1788  4319  1367  421   962  3357
+1   Picos v1 (com N/2)   0.850   0.868  0.860  0.878     0.777     0.787      0.760           0.795  0.774  0.555  0.225     0.535     0.364  0.151    1788  4319  1421  367  1036  3283
+2   Picos v2 (sem N/2)   0.817   0.837  0.827  0.856     0.743     0.761      0.708           0.778  0.734  0.487  0.260     0.503     0.348  0.167    1788  4319  1391  397  1262  3057
+3    Durall + picos v2   0.898   0.915  0.906  0.916     0.821     0.824      0.815           0.826  0.820  0.642  0.178     0.643     0.438  0.123    1788  4319  1477  311   797  3522
+4   Residuo + azimutal   0.839   0.864  0.852  0.827     0.771     0.772      0.769           0.772  0.770  0.542  0.229     0.397     0.097  0.157    1788  4319  1381  407   997  3322
+5    Imagem + picos v1   0.850   0.870  0.860  0.875     0.778     0.786      0.766           0.791  0.776  0.557  0.223     0.520     0.329  0.152    1788  4319  1414  374  1010  3309
+6  So segmentacao (15)   0.666   0.695  0.681  0.695     0.618     0.617      0.623           0.613  0.620  0.236  0.383     0.206     0.112  0.222    1788  4319  1096  692  1630  2689
+7    Durall + picos v1   0.920   0.935  0.927  0.934     0.855     0.864      0.842           0.867  0.853  0.710  0.150     0.706     0.477  0.107    1788  4319  1551  237   682  3637
+metodo                    Durall (azimutal)  ...  Picos v2 (sem N/2)
+gerador                                      ...                    
+sbp_dalle2                            0.776  ...               0.488
+sbp_dalle3                            0.842  ...               0.669
+sbp_firefly                           0.729  ...               0.870
+sbp_flux                              0.888  ...               0.824
+sbp_imagen3                           0.779  ...               0.930
+sbp_midjourney-v5                     0.887  ...               0.885
+sbp_sd3-medium                        0.858  ...               0.949
+sbp_stable-diffusion-1-3              0.959  ...               0.874
+sbp_stable-diffusion-1-4              0.947  ...               0.867
+sbp_stable-diffusion-2                0.782  ...               0.877
+sbp_stable-diffusion-xl               0.813  ...               0.873
+
+[11 rows x 4 columns]
+base_fora           real_clic  real_div2k  real_raise  real_raise_red
+metodo                                                               
+Durall (azimutal)       0.772       0.770       0.454           0.787
+Durall + picos v2       0.860       0.859       0.698           0.891
+Picos v1 (com N/2)      0.833       0.827       0.477           0.878
+Picos v2 (sem N/2)      0.804       0.827       0.836           0.837 
+especificidade
+ base_fora           real_clic  real_div2k  real_raise  real_raise_red
+metodo                                                               
+Durall (azimutal)       0.602       0.592       0.212           0.617
+Durall + picos v2       0.682       0.688       0.446           0.800
+Picos v1 (com N/2)      0.747       0.712       0.082           0.842
+Picos v2 (sem N/2)      0.744       0.778       0.791           0.814
+               metodo  FPR_original  FPR_redimensionada
+0   Durall (azimutal)         0.135               0.750
+1  Picos v1 (com N/2)         0.122               0.761
+2  Picos v2 (sem N/2)         0.229               0.222
+3   Durall + picos v2         0.098               0.597
+                        base  pico323  pico324  pico328
+0                 real_raise     2.35     1.74     1.61
+1                 real_div2k    -0.10    -0.04    -0.03
+2                  real_clic    -0.14    -0.00     0.02
+3             real_raise_red    -0.07    -0.09    -0.09
+4                 real_kodak     0.47    -0.01    -0.03
+5                 sbp_dalle2    -0.12    -0.11    -0.08
+6                 sbp_dalle3     0.73     0.25     0.27
+7                sbp_firefly     2.56     4.48     4.27
+8                   sbp_flux     0.73     1.04     1.16
+9                sbp_imagen3     0.24     0.90     1.16
+10         sbp_midjourney-v5     1.16     0.87     1.13
+11            sbp_sd3-medium     1.10     1.12     0.61
+12  sbp_stable-diffusion-1-3     0.31     2.59     1.45
+13  sbp_stable-diffusion-1-4     0.42     2.58     1.46
+14    sbp_stable-diffusion-2     0.54     0.66     0.48
+15   sbp_stable-diffusion-xl     2.09     0.47     0.47
+                     mean    min
+metodo                          
+Durall (azimutal)   0.807  0.518
+Durall + picos v2   0.875  0.622
+Picos v1 (com N/2)  0.831  0.529
+Picos v2 (sem N/2)  0.817  0.488
+condicao                              d75    g75  limpo    q50    q75    q85    q90    q95    r75
+treino          metodo                                                                           
+treino com JPEG Durall (azimutal)   0.838  0.841  0.852  0.820  0.838  0.841  0.859  0.852  0.625
+                Durall + picos v2   0.861  0.860  0.908  0.839  0.871  0.877  0.888  0.896  0.629
+                Picos v1 (com N/2)  0.741  0.741  0.844  0.701  0.753  0.775  0.796  0.806  0.535
+                Picos v2 (sem N/2)  0.719  0.724  0.830  0.682  0.734  0.748  0.769  0.800  0.521
+treino limpo    Durall (azimutal)   0.837  0.838  0.857  0.818  0.837  0.839  0.861  0.856  0.633
+                Durall + picos v2   0.848  0.839  0.911  0.819  0.857  0.867  0.880  0.895  0.610
+                Picos v1 (com N/2)  0.700  0.697  0.855  0.663  0.715  0.756  0.784  0.802  0.521
+                Picos v2 (sem N/2)  0.707  0.708  0.833  0.661  0.720  0.735  0.756  0.796  0.514
+condicao                              d75    g75  limpo    q50    q75    q85    q90    q95    r75
+treino          metodo                                                                           
+treino com JPEG Durall (azimutal)   0.794  0.761  0.767  0.743  0.780  0.752  0.730  0.739  0.828
+                Durall + picos v2   0.813  0.793  0.820  0.780  0.813  0.804  0.776  0.798  0.868
+                Picos v1 (com N/2)  0.743  0.728  0.752  0.717  0.719  0.732  0.743  0.706  0.998
+                Picos v2 (sem N/2)  0.706  0.714  0.776  0.659  0.734  0.743  0.734  0.761  0.750
+treino limpo    Durall (azimutal)   0.783  0.750  0.769  0.736  0.787  0.738  0.717  0.738  0.859
+                Durall + picos v2   0.831  0.787  0.828  0.785  0.822  0.824  0.796  0.813  0.897
+                Picos v1 (com N/2)  0.690  0.697  0.789  0.675  0.705  0.739  0.752  0.743  0.994
+                Picos v2 (sem N/2)  0.719  0.727  0.787  0.661  0.723  0.739  0.745  0.767  0.761
+                    protocolo              metodo  IC_inf  IC_sup    AUC     AP  acuracia  precisao  revocacao  especificidade     F1    MCC    EER  TPR_FPR5  TPR_FPR1  Brier  n_real  n_IA   VN   FP    FN    VP
+0       externo, treino limpo   Durall (azimutal)   0.639   0.679  0.661  0.652     0.626     0.705      0.435           0.818  0.538  0.274  0.375     0.144     0.024  0.258     878  2392  718  160  1351  1041
+1    externo, treino com JPEG   Durall (azimutal)   0.622   0.664  0.644  0.635     0.607     0.679      0.405           0.809  0.507  0.233  0.384     0.120     0.021  0.268     878  2392  710  168  1424   968
+2   treinado na OpenFake (VC)   Durall (azimutal)   0.785   0.820  0.805  0.775     0.745     0.742      0.749           0.740  0.746  0.489  0.257     0.275     0.046  0.181     878  2392  650  228   601  1791
+3       externo, treino limpo  Picos v1 (com N/2)   0.372   0.421  0.397  0.414     0.462     0.469      0.589           0.334  0.523 -0.079  0.576     0.013     0.007  0.418     878  2392  293  585   982  1410
+4    externo, treino com JPEG  Picos v1 (com N/2)   0.528   0.569  0.548  0.564     0.527     0.523      0.609           0.445  0.563  0.055  0.475     0.097     0.036  0.311     878  2392  391  487   936  1456
+5   treinado na OpenFake (VC)  Picos v1 (com N/2)   0.847   0.873  0.860  0.865     0.771     0.778      0.758           0.784  0.768  0.542  0.227     0.482     0.291  0.153     878  2392  688  190   579  1813
+6       externo, treino limpo  Picos v2 (sem N/2)   0.320   0.370  0.346  0.392     0.454     0.465      0.600           0.309  0.524 -0.095  0.607     0.010     0.006  0.434     878  2392  271  607   956  1436
+7    externo, treino com JPEG  Picos v2 (sem N/2)   0.361   0.408  0.386  0.409     0.462     0.471      0.624           0.300  0.537 -0.081  0.575     0.011     0.006  0.390     878  2392  263  615   899  1493
+8   treinado na OpenFake (VC)  Picos v2 (sem N/2)   0.813   0.843  0.829  0.814     0.739     0.732      0.755           0.723  0.743  0.479  0.264     0.384     0.116  0.168     878  2392  635  243   585  1807
+9       externo, treino limpo   Durall + picos v2   0.380   0.428  0.404  0.423     0.455     0.462      0.548           0.361  0.501 -0.092  0.565     0.016     0.010  0.431     878  2392  317  561  1080  1312
+10   externo, treino com JPEG   Durall + picos v2   0.453   0.499  0.477  0.486     0.482     0.484      0.554           0.410  0.517 -0.036  0.522     0.044     0.015  0.378     878  2392  360  518  1067  1325
+11  treinado na OpenFake (VC)   Durall + picos v2   0.868   0.895  0.882  0.872     0.793     0.783      0.810           0.776  0.796  0.586  0.210     0.461     0.175  0.139     878  2392  681  197   455  1937
+metodo                                 Durall (azimutal)  Durall + picos v2  Picos v1 (com N/2)  Picos v2 (sem N/2)
+protocolo       gerador                                                                                            
+treino com JPEG off_ernie-image-turbo               0.74               0.51                0.58                0.38
+                off_flux                            0.76               0.65                0.79                0.53
+                off_gpt-image-1                     0.62               0.64                0.71                0.54
+                off_gpt-image-2                     0.75               0.57                0.72                0.41
+                off_illustrious                     0.52               0.25                0.34                0.23
+                off_recraft-v3                      0.84               0.42                0.26                0.18
+                off_seedream-v5                     0.22               0.21                0.45                0.37
+                off_sora-2                          0.70               0.46                0.39                0.34
+                off_z-image-turbo                   0.64               0.46                0.50                0.37
+treino limpo    off_ernie-image-turbo               0.77               0.43                0.43                0.35
+                off_flux                            0.78               0.54                0.53                0.45
+                off_gpt-image-1                     0.65               0.57                0.59                0.50
+                off_gpt-image-2                     0.77               0.47                0.51                0.37
+                off_illustrious                     0.54               0.23                0.25                0.22
+                off_recraft-v3                      0.85               0.33                0.20                0.18
+                off_seedream-v5                     0.21               0.22                0.38                0.34
+                off_sora-2                          0.73               0.38                0.30                0.31
+                off_z-image-turbo                   0.65               0.39                0.34                0.32
+classificador          lr     rf    svm
+metodo                                 
+Durall (azimutal)   0.846  0.851  0.821
+Durall + picos v2   0.906  0.898  0.902
+Picos v1 (com N/2)  0.860  0.884  0.877
+Picos v2 (sem N/2)  0.827  0.828  0.826
+frac                 0.05   0.10   0.25   0.50   1.00
+metodo                                               
+Durall (azimutal)   0.788  0.815  0.834  0.836  0.841
+Durall + picos v2   0.847  0.878  0.898  0.900  0.905
+Picos v1 (com N/2)  0.791  0.833  0.847  0.858  0.861
+Picos v2 (sem N/2)  0.793  0.809  0.822  0.821  0.828

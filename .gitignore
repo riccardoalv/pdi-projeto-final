@@ -1,6 +1,8 @@
 dados/
-resultados/csv/*_k*.csv
-resultados/csv/*_r[0-9].csv
+dados_v1/
+big/
+v1/csv/
+resultados/csv2/
 *.aux
 *.log
 *.fls

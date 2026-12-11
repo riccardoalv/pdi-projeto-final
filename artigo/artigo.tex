@@ -12,10 +12,10 @@
 \begin{document}
 \maketitle
 \begin{resumo}
-Geradores de imagens deixam traços periódicos no espectro de Fourier. Durall et al. (2020) os detectam pela média azimutal do espectro, que dilui picos isolados. Este trabalho reproduz esse método e propõe um descritor que segmenta os picos por \textit{top-hat} e limiarização. Com RAISE e quatro geradores do Synthbuster, a proposta isolada não supera o \textit{baseline} (AUC 0,949 contra 0,967), mas a combinação chega a 0,993. A troca da base de fotos reais, porém, revela que grande parte desse desempenho vem de um vestígio compatível com a câmera. Sem os harmônicos $N/2$, a AUC cai a 0,81, mas fica estável entre bases.
+Geradores de imagens deixam traços periódicos no espectro de Fourier. Durall et al. (2020) os detectam pela média azimutal, que dilui picos isolados. Este trabalho propõe medir esses picos com \textit{top-hat} morfológico e avalia 9.761 imagens de 21 geradores. A combinação com o método de referência eleva a AUC de 0,846 para 0,906. Ao retirar do treino a base de fotos RAISE, o método de referência cai a 0,454, enquanto os picos, sem os harmônicos $N/2$ ligados à câmera, mantêm 0,836. Em JPEG nativo, porém, a proposta falha (0,346), pois a compressão cria a mesma grade em fotos reais.
 \end{resumo}
 \begin{abstract}
-Image generators leave periodic traces in the Fourier spectrum. Durall et al. (2020) detect them through the azimuthal average, which dilutes isolated peaks. We reproduce that method and propose a descriptor that segments peaks with top-hat and thresholding. On RAISE and four Synthbuster generators, the proposal alone does not beat the baseline (AUC 0.949 vs. 0.967), but their combination reaches 0.993. Swapping the real-photo dataset, however, shows that much of this comes from a trace consistent with the camera sensor. Without the $N/2$ harmonics, AUC drops to 0.81 but is stable across datasets.
+Image generators leave periodic traces in the Fourier spectrum. Durall et al. (2020) detect them with an azimuthal average, which dilutes isolated peaks. We measure these peaks with a morphological top-hat and evaluate 9,761 images from 21 generators. Combining both raises AUC from 0.846 to 0.906. When the RAISE photos are left out of training, the reference method drops to 0.454, while our peaks, without the camera-related $N/2$ harmonics, keep 0.836. On native JPEG, however, the proposal fails (0.346), since compression creates the same grid in real photos.
 \end{abstract}
 
 \section{Introdução}
@@ -23,7 +23,7 @@ Imagens sintéticas fotorrealistas facilitam a desinformação e a fraude. Detec
 
 \cite{durall} classificam a média azimutal do espectro de potência. \cite{frank} usam a DCT; \cite{corvi} mostram picos no espectro do resíduo de modelos de difusão; e \cite{bammey} propõe o Synthbuster, explorando esses picos. A limitação investigada aqui é que a média em anéis preserva o \emph{raio} e descarta a \emph{posição} dos picos.
 
-\textbf{Objetivos:} (i) reproduzir o método de \cite{durall} em modelos de difusão; (ii) propor e avaliar um descritor morfológico de picos; (iii) medir sua robustez a JPEG, a geradores não vistos e à troca da base de fotos reais; e (iv) oferecer uma ferramenta que mostre a evidência da decisão.
+\textbf{Objetivos:} (i) reproduzir o método de \cite{durall} em geradores recentes; (ii) propor e avaliar um descritor morfológico de picos; (iii) medir sua robustez a JPEG, a geradores não vistos e à troca da base de fotos reais; e (iv) oferecer uma ferramenta que mostre a evidência da decisão.
 
 \section{Fundamentação teórica}
 \textbf{Método de referência.} Dado o espectro $P(u,v)=|\mathcal{F}\{I\}|^2$, a média azimutal resume-o em um vetor de $N/2$ posições, $A(\rho)=\text{média}\{\log P(u,v): \operatorname{round}\sqrt{u^2+v^2}=\rho\}$, normalizado por $A(0)$ e entregue a um classificador linear. \cite{durall} mostram que redes com convolução transposta não reproduzem a queda espectral de fotografias.
@@ -33,62 +33,72 @@ Imagens sintéticas fotorrealistas facilitam a desinformação e a fraude. Detec
 \textbf{Morfologia.} O \textit{top-hat} branco $T=S-(S\circ b)$ subtrai da imagem sua abertura: elimina o fundo suave e preserva estruturas claras menores que o elemento estruturante $b$~\cite{gonzalez}, como picos estreitos.
 
 \section{Metodologia}
-\textbf{Dados.} Usaram-se 150 cenas: uma fotografia RAISE-1k~\cite{raise} e as imagens correspondentes de SD 1.4, SD-XL, Midjourney v5 e DALL-E 3 do Synthbuster~\cite{bammey}, geradas a partir da descrição da foto (750 imagens). Para testar o viés de base, acrescentaram-se 100 fotos DIV2K~\cite{div2k} e 24 Kodak. De cada imagem tomou-se o recorte central $512\times512$, sem reamostrar e com deslocamento múltiplo de 8. O GLIDE foi excluído por ter apenas $256\times256$.
+\textbf{Dados} (Tabela~\ref{tab:dados}). A base \emph{controlada} reúne a Synthbuster+~\cite{sbplus}, que estende a Synthbuster~\cite{bammey}, e fotos RAISE~\cite{raise}, DIV2K~\cite{div2k} e CLIC. A RAISE redimensionada serve de controle, e a OpenFake~\cite{openfake}, de teste externo, só com JPEG nativo. Tomou-se o recorte central $512\times512$, sem reamostrar e com deslocamento múltiplo de 8. Imagens menores, como as do GLIDE, foram excluídas.
+\begin{table}[ht]\centering\small
+\caption{Bases utilizadas (9.761 imagens).}\label{tab:dados}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrl}\toprule
+Base & Conteúdo & Reais & IA & Papel\\\midrule
+Synthbuster+ & 12 geradores (SD, FLUX.1, Midjourney, DALL-E etc.) & -- & 4.319 & treino/teste\\
+RAISE, DIV2K, CLIC & fotos: 599, 900 e 289 & 1.788 & -- & treino/teste\\
+RAISE reduzida, Kodak & fotos: 360 e 24 & 384 & -- & controle\\
+OpenFake & JPEG; 9 geradores recentes & 878 & 2.392 & teste externo\\\bottomrule
+\end{tabular}}\end{table}
 
-\textbf{\textit{Baseline}.} Tons de cinza, quatro blocos $256\times256$, DFT, $P$ médio e média azimutal (128 valores).
+\textbf{Referência (Durall).} Tons de cinza, blocos $256\times256$, espectro $P$ médio e média azimutal (128 valores).
 
-\textbf{Proposta.} (1) Resíduo $r=I-\operatorname{med}_{3\times3}(I)$; (2) $S=\log(1+P)$ com janela de Hann; (3) \textit{top-hat} com disco de raio 3 e borda circular, pois o espectro da DFT é periódico; (4) limiar $\mu+3\sigma$, excluindo uma faixa de $\pm3$ em torno dos eixos, onde se concentram as bordas da cena; (5) componentes conexos; (6) descritor de 50 valores: número, energia, posição radial e angular e simetria dos picos (15), média e máximo do contraste dos harmônicos (2) e contraste de cada um dos 33 harmônicos $kN/8$ não redundantes. Otsu foi descartado, pois não há histograma bimodal.
+\textbf{Proposta (picos).} (1) Resíduo $r=I-\operatorname{med}_{3\times3}(I)$; (2) $S=\log(1+P)$ com janela de Hann; (3) \textit{top-hat} $T$ com disco de raio 3 e borda circular, pois o espectro da DFT é periódico; (4) medida dos picos. Na \textbf{v1}, $T$ é limiarizado em $\mu+3\sigma$, rotulado em componentes conexos e descrito por 50 valores, que incluem o contraste dos 33 harmônicos $kN/8$ não redundantes. Na \textbf{v2}, usa-se a resposta de $T$ em $N=512$ em apenas 30 harmônicos, \emph{sem os três em $N/2$}, por motivo discutido na Seção~4. Entre nove variantes da v2, escolheu-se a de maior AUC na troca de base; as três com $N=512$ diferem em até 0,002.
 
-\textbf{Avaliação.} Regressão logística padronizada, com parâmetros fixados antes dos testes. Validação cruzada de 5 \textit{folds} \emph{agrupada por cena}; IC de 95\% por \textit{bootstrap} das cenas. A ablação cruza entrada (imagem/resíduo) e descritor. Na troca de bases, repetiram-se 5 divisões aleatórias com cenas disjuntas.
+\textbf{Avaliação.} Regressão logística com pesos iguais entre reais e IA e entre bases. Validação cruzada de 5 \textit{folds} \emph{por cena}, e IC de 95\% por \textit{bootstrap} das cenas. Testes adicionais: base real fora do treino, gerador fora do treino, oito degradações com JPEG e teste externo.
 
-\textbf{Implementação.} GNU Octave 11 (processamento e ferramenta) e Python/scikit-learn (classificação), integrados por CSV, com testes automatizados. Repositório: \url{https://github.com/riccardoalv/pdi-projeto-final}.
+\textbf{Implementação.} GNU Octave 11 (processamento e ferramenta) e Python/scikit-learn (classificação). Repositório: \url{https://github.com/riccardoalv/pdi-projeto-final}.
 
 \section{Resultados e discussões}
-\textbf{Ferramenta.} A função \texttt{analisar\_imagem} (Figura~\ref{fig:ferr}) exibe cada etapa e o escore. Os picos segmentados em uma só imagem são em sua maioria espalhados: o sinal individual é fraco.
 \begin{figure}[ht]\centering
-\includegraphics[width=\textwidth]{analise_stable-diffusion-xl.png}
-\caption{Ferramenta aplicada a uma imagem do SD-XL.}\label{fig:ferr}\end{figure}
+\includegraphics[width=.95\textwidth]{v2/mapas.png}
+\caption{Picos do espectro médio do resíduo (250 imagens por classe).}\label{fig:mapas}\end{figure}
+\textbf{Evidência visual.} Na Figura~\ref{fig:mapas}, fotos sem compressão não mostram a grade $kN/8$ e os geradores mostram. A ferramenta \texttt{analisar\_imagem} (Figura~\ref{fig:ferr}) exibe cada etapa e o escore; em uma imagem só, o sinal é bem mais fraco.
+\begin{figure}[ht]\centering
+\includegraphics[width=.95\textwidth]{analise_midjourney-v5.png}
+\caption{Ferramenta aplicada a uma imagem do Midjourney v5.}\label{fig:ferr}\end{figure}
 
-\textbf{Desempenho na mesma base.} Na Tabela~\ref{tab:princ}, a proposta isolada \emph{não} supera o \textit{baseline}: diferença de $-0{,}018$ no conjunto completo, IC $[-0{,}041;\,0{,}004]$. A combinação é melhor em todos os casos: $+0{,}025$, IC $[0{,}014;\,0{,}038]$, com acurácia de 96,4\% e F1 de 0,977. Posição e perfil radial são, portanto, complementares. Usar só as 15 medidas da segmentação dá 0,812; o contraste dos harmônicos responde pela maior parte do desempenho.
+\textbf{Desempenho geral.} A combinação supera os métodos isolados em todas as métricas (Tabela~\ref{tab:princ}). Os picos v2 sozinhos têm AUC menor que Durall, mas detectam mais imagens quando se toleram só 5\% de falsos positivos (0,503 contra 0,416). Usar apenas as 15 medidas de segmentação da v1 dá 0,681: o que discrimina é a resposta nos harmônicos, não a contagem de picos. Trocar a regressão por SVM ou \textit{random forest} mantém a combinação entre 0,898 e 0,906.
 \begin{table}[ht]\centering\small
-\caption{AUC com RAISE como base real (validação cruzada por cena).}\label{tab:princ}
-\begin{tabular}{lccccc}\toprule
-Descritor & SD 1.4 & SD-XL & MJ v5 & DALL-E 3 & Todos [IC 95\%]\\\midrule
-Azimutal (\textit{baseline}) & 0,979 & 0,970 & 0,945 & 0,979 & 0,967 [0,954; 0,980]\\
-Resíduo + azimutal & 0,957 & 0,972 & 0,942 & 0,975 & 0,959 [0,938; 0,977]\\
-Imagem + picos & 0,976 & 0,960 & 0,974 & 0,969 & 0,957 [0,936; 0,977]\\
-Resíduo + picos (proposta) & 0,977 & 0,964 & 0,972 & 0,951 & 0,949 [0,929; 0,967]\\
-\textit{Baseline} + proposta & \textbf{0,998} & \textbf{0,994} & \textbf{0,994} & \textbf{0,994} & \textbf{0,993} [0,988; 0,997]\\\bottomrule
+\caption{Base controlada. VP@5\%: taxa de verdadeiros positivos a 5\% de falsos positivos.}\label{tab:princ}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lcccccccc}\toprule
+Método & AUC [IC 95\%] & Acur. & Prec. & Rev. & Espec. & F1 & MCC & VP@5\%\\\midrule
+Durall & 0,846 [0,832; 0,858] & 0,771 & 0,767 & 0,777 & 0,765 & 0,772 & 0,542 & 0,416\\
+Picos v1 & 0,860 [0,850; 0,868] & 0,777 & 0,787 & 0,760 & 0,795 & 0,774 & 0,555 & 0,535\\
+Picos v2 & 0,827 [0,817; 0,837] & 0,743 & 0,761 & 0,708 & 0,778 & 0,734 & 0,487 & 0,503\\
+Durall + v2 & \textbf{0,906} [0,898; 0,915] & \textbf{0,821} & \textbf{0,824} & \textbf{0,815} & \textbf{0,826} & \textbf{0,820} & \textbf{0,642} & \textbf{0,643}\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{Geradores não vistos e parâmetros.} Deixando um gerador fora do treino, a combinação mantém AUC entre 0,982 e 0,994; a proposta cai a 0,869 no SD 1.4. Variando $k\in\{2,3,4,5\}$ e o raio em $\{1,2,3,5\}$, a AUC da proposta fica entre 0,944 e 0,965, mas a das medidas de segmentação oscila de 0,711 a 0,832: limiares baixos admitem ruído (mediana de 820 picos com $k=2$) e altos eliminam quase tudo (1 ou nenhum com $k=5$).
+\textbf{Por gerador.} A combinação vai de 0,970 (SD 1.3) a 0,695 (DALL-E 2), no qual os picos equivalem ao acaso (0,488). Com o gerador fora do treino, a média é 0,875, contra 0,807 de Durall. A Figura~\ref{fig:ger} mostra que os picos superam Durall justamente em geradores mais novos, como SD 3 e Imagen 3. Os arquivos do Firefly são JPEG na origem, o que pode inflar seu resultado.
 
-\textbf{JPEG.} A proposta é muito sensível (Figura~\ref{fig:roc}b): treinada sem compressão, cai de 0,949 a 0,815 com qualidade 95 e a 0,581 com 50. O \textit{baseline} resiste (0,950). A combinação mantém AUC de 0,975 com qualidade 75, mas 20,7\% das fotos reais viram falsos positivos, ante 4,7\% sem compressão.
 \begin{figure}[ht]\centering
-\includegraphics[width=.86\textwidth]{roc_jpeg.png}
-\caption{(a) Curvas ROC; (b) AUC sob compressão JPEG.}\label{fig:roc}\end{figure}
+\includegraphics[width=.56\textwidth]{v2/geradores.pdf}
+\caption{AUC por gerador na base controlada.}\label{fig:ger}\end{figure}
 
-\textbf{O detector aprendeu IA ou aprendeu a base?} Treinado com RAISE, o detector combinado classifica como IA 87\% das fotos \emph{reais} do DIV2K, e a AUC cai de 0,99 para 0,74 (Tabela~\ref{tab:bases}); a da proposta, para 0,57. Um mesmo classificador linear chega a separar RAISE de DIV2K, ambas reais, com AUC de 0,97. A causa está na Figura~\ref{fig:vies}b: o pico em $(N/2,N/2)$ é \emph{mais forte} nas fotos RAISE que nas geradas. RAISE contém imagens não comprimidas vindas do sensor, e esse pico é compatível com a interpolação de Bayer; nas demais bases, o pós-processamento o atenua. O classificador aparentemente usava a ausência de vestígio de câmera como sinônimo de IA.
+\textbf{O vestígio da câmera.} Treinada com RAISE, a v1 acusa 12,2\% das fotos RAISE, mas 76,1\% das RAISE \emph{redimensionadas}; a v2, 22,9\% e 22,2\%. O contraste do pico em $(N/2,N/2)$ cai de 2,35 para $-0{,}07$ com o redimensionamento. Isso indica que a v1 (e, em parte, Durall, que vai de 13,5\% a 75,0\%) confunde ``sem vestígio do sensor'', compatível com a interpolação de Bayer, com ``gerada por IA''. Daí a exclusão de $N/2$ na v2. Sem RAISE no treino (Figura~\ref{fig:curvas}a), Durall cai a 0,454 e a v2 mantém 0,836.
 \begin{figure}[ht]\centering
-\includegraphics[width=.86\textwidth]{vies_bases.png}
-\caption{(a) AUC ao trocar a base real; (b) contraste do pico em $(N/2,N/2)$.}\label{fig:vies}\end{figure}
+\includegraphics[width=.47\textwidth]{v2/troca.pdf}\hfill\includegraphics[width=.37\textwidth]{v2/jpeg.pdf}
+\caption{(a) AUC com a base real fora do treino; (b) AUC sob JPEG.}\label{fig:curvas}\end{figure}
 
-Como análise exploratória, formulada após observar o problema, retiraram-se os três harmônicos em $N/2$. Com os 30 restantes, RAISE e DIV2K tornam-se quase inseparáveis (0,58) e a AUC varia só entre 0,76 e 0,81 em todas as trocas. É um desempenho menor, porém mais próximo do que os traços de geração de fato sustentam: por gerador, 0,92 no Midjourney, 0,89 no SD-XL, 0,84 no SD 1.4 e 0,71 no DALL-E 3.
+\textbf{JPEG.} A Tabela~\ref{tab:jpeg} mostra oito degradações em 1.985 imagens, com treino sem JPEG. A v2 é a mais sensível: 0,833 sem compressão e 0,661 com qualidade 50. Deslocar a grade ou comprimir duas vezes custa pouco além da própria qualidade 75. Reduzir a imagem e recomprimir derruba todos os métodos, embora ali reste um único bloco de análise. Incluir JPEG no treino ajuda só em parte: com qualidade 75, a combinação vai de 0,857 a 0,871.
 \begin{table}[ht]\centering\small
-\caption{AUC conforme a base de fotos reais (treino $\rightarrow$ teste).}\label{tab:bases}
-\begin{tabular}{lcccc}\toprule
- & RAISE & RAISE & RAISE & RAISE+DIV2K\\
-Descritor & $\rightarrow$RAISE & $\rightarrow$DIV2K & $\rightarrow$Kodak & $\rightarrow$Kodak\\\midrule
-Azimutal (\textit{baseline}) & 0,96 & 0,74 & 0,83 & 0,92\\
-Resíduo + picos (proposta) & 0,94 & 0,57 & 0,52 & 0,75\\
-\textit{Baseline} + proposta & \textbf{0,99} & 0,74 & 0,74 & \textbf{0,92}\\
-Harmônicos sem $N/2$ (exploratório) & 0,81 & \textbf{0,79} & 0,76 & 0,77\\\bottomrule
+\caption{AUC sob JPEG. Duplo: qualidades 90 e 75. Desl.: grade deslocada, qualidade 75. Red.: redução a 75\% e qualidade 85.}\label{tab:jpeg}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lccccccccc}\toprule
+Método & Sem & Q95 & Q90 & Q85 & Q75 & Q50 & Duplo & Desl. & Red.\\\midrule
+Durall & 0,857 & 0,856 & 0,861 & 0,839 & 0,837 & 0,818 & 0,837 & 0,838 & \textbf{0,633}\\
+Picos v2 & 0,833 & 0,796 & 0,756 & 0,735 & 0,720 & 0,661 & 0,707 & 0,708 & 0,514\\
+Durall + v2 & \textbf{0,911} & \textbf{0,895} & \textbf{0,880} & \textbf{0,867} & \textbf{0,857} & \textbf{0,819} & \textbf{0,848} & \textbf{0,839} & 0,610\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{Limitações.} Amostra de 150 cenas; Kodak com só 24 fotos; geradores de até 2023; origem Bayer do pico inferida, não verificada diretamente; e análise sem $N/2$ posterior aos dados, a ser confirmada em bases novas.
+\textbf{Teste externo.} Na OpenFake, o detector treinado na base controlada falha: AUC de 0,661 (Durall), 0,346 (picos v2) e 0,404 (combinação). Abaixo de 0,5, a resposta se inverte, e a Figura~\ref{fig:mapas} mostra por quê: \emph{fotos reais em JPEG exibem a grade $kN/8$ completa}, pois a compressão usa blocos $8\times8$. Treinando na própria OpenFake, a combinação chega a 0,882, mas pode estar aprendendo diferenças no histórico de compressão.
+
+\textbf{Limitações.} Em JPEG nativo o método não é utilizável sem novo treino; a origem Bayer do pico é inferida; a variante v2 foi escolhida na própria base controlada; e recortes centrais ignoram o resto da imagem.
 
 \section{Considerações finais e trabalhos futuros}
-O método de referência foi reproduzido e a hipótese, testada: segmentar picos não supera a média azimutal, mas a complementa. O resultado principal é metodológico: uma AUC de 0,99 em uma única base real superestima o detector, e a interpretabilidade do descritor permitiu localizar a causa. Treinar com bases reais variadas reduz o problema sem eliminá-lo. Trabalhos futuros: confirmar o descritor sem $N/2$ em bases e geradores recentes, somar blocos de forma coerente para reforçar o sinal e treinar com JPEG e redimensionamento.
+O método de referência foi reproduzido, e os picos morfológicos o complementam. O principal aprendizado é metodológico: a avaliação em uma só base real esconde que o detector pode reconhecer a câmera, e a interpretabilidade do descritor permitiu achar e corrigir essa causa. O limite da abordagem é o JPEG, cuja grade coincide com a dos geradores. Trabalhos futuros: estimar e remover a grade do JPEG antes da análise, abster-se de decidir quando ela for detectada e analisar a imagem inteira.
 
 {\small\textbf{Declaração de uso de IA.} Utilizou-se o Claude Code (Anthropic) na implementação, na execução dos experimentos e na redação, a partir da proposta do autor, que responde pelo conteúdo.}
 
@@ -100,6 +110,8 @@ O método de referência foi reproduzido e a hipótese, testada: segmentar picos
 \bibitem[Durall et al. 2020]{durall} Durall, R., Keuper, M. e Keuper, J. (2020). Watch Your Up-Convolution: CNN Based Generative Deep Neural Networks Are Failing to Reproduce Spectral Distributions. \textit{CVPR}, p. 7887--7896.
 \bibitem[Frank et al. 2020]{frank} Frank, J. et al. (2020). Leveraging Frequency Analysis for Deep Fake Image Recognition. \textit{ICML}.
 \bibitem[Gonzalez e Woods 2018]{gonzalez} Gonzalez, R. C. e Woods, R. E. (2018). \textit{Digital Image Processing}. Pearson, 4. ed.
+\bibitem[Livernoche et al. 2025]{openfake} Livernoche, V. et al. (2025). OpenFake: An Open Dataset and Platform Toward Real-World Deepfake Detection. arXiv:2509.09495.
+\bibitem[marco-willi s.d.]{sbplus} marco-willi (s.d.). Synthbuster-plus [conjunto de dados]. \url{https://huggingface.co/datasets/marco-willi/synthbuster-plus}.
 \bibitem[Odena et al. 2016]{odena} Odena, A., Dumoulin, V. e Olah, C. (2016). Deconvolution and Checkerboard Artifacts. \textit{Distill}.
 \bibitem[Popescu e Farid 2005]{popescu} Popescu, A. C. e Farid, H. (2005). Exposing Digital Forgeries in Color Filter Array Interpolated Images. \textit{IEEE Trans. Signal Processing}, 53(10):3948--3959.
 \bibitem[Rombach et al. 2022]{rombach} Rombach, R. et al. (2022). High-Resolution Image Synthesis with Latent Diffusion Models. \textit{CVPR}, p. 10674--10685.

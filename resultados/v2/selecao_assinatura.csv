@@ -1,0 +1,10 @@
+assinatura,AUC_fora
+contraste N=128,0.7710
+top-hat N=128,0.7793
+contraste+top-hat N=128,0.7685
+contraste N=256,0.8129
+top-hat N=256,0.8151
+contraste+top-hat N=256,0.8129
+contraste N=512,0.8218
+top-hat N=512,0.8220
+contraste+top-hat N=512,0.8204

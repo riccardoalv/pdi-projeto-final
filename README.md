@@ -10,50 +10,53 @@ descritor que **segmenta os picos** do espectro do resíduo de ruído por morfol
 
 ## Instalação
 Com Nix: `nix develop path:$PWD`. Sem Nix: GNU Octave 11 + pacote `image`;
-Python 3 + `numpy pandas scikit-learn matplotlib pillow`.
+Python 3 + `numpy pandas scipy scikit-learn matplotlib pillow pyarrow`.
 
 ## Uso rápido
 ```sh
 octave tests/run_tests.m                   # testes
 ./analisar.sh exemplos/midjourney-v5.png   # figura em resultados/analise_*.png
 ```
-Os arquivos de `exemplos/`, exceto `real_kodak.png`, pertencem às bases usadas no treino do
+Os arquivos de `exemplos/`, exceto `real_kodak.png`, podem pertencer ao treino do
 modelo da ferramenta: servem para demonstrar as etapas, não para medir acerto.
 
-## Reproduzir os experimentos
+## Referência principal
+DURALL, R.; KEUPER, M.; KEUPER, J. *Watch Your Up-Convolution*. CVPR 2020. arXiv:2003.01826.
+
+Desenvolvido com auxílio do Claude Code (Anthropic); ver a declaração no artigo.
+
+## Reproduzir
+Baixe em `big/` os arquivos `test-*` e `validation-*` de
+[synthbuster-plus](https://huggingface.co/datasets/marco-willi/synthbuster-plus), `core/test-00000` e
+`core/test-00006` da [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) e o zip da DIV2K (treino).
+RAISE: `python/baixar_dados.py`. CLIC 2020, DIV2K (validação) e Kodak: recortes 512x512 em `dados/real_*`.
 ```sh
-python3 python/baixar_dados.py dados 150      # RAISE-1k + Synthbuster (recortes 512x512)
-# DIV2K (validação HR) e Kodak: recortes em dados/real_div2k e dados/real_kodak
-./extrair_tudo.sh dados                       # Octave -> resultados/csv (4 min, 20 núcleos)
-python3 python/experimentos.py                # tabelas, JPEG, parâmetros
-python3 python/validacao_cruzada_bases.py     # viés de base e modelo da ferramenta
+python3 python/preparar_dados.py   # recortes em dados/
+./extrair_v2.sh                    # Octave, ~20 min com 20 núcleos
+python3 python/avaliacao.py        # tabelas em resultados/v2
+python3 python/figuras.py
 ```
 
 ## Técnicas (`src/`)
 | Técnica | Arquivo |
 |---|---|
 | Filtro de mediana (resíduo) | `residuo_ruido.m` |
-| DFT 2D, janela de Hann, espectro de potência | `espectro_medio.m` |
-| Média azimutal (baseline) | `media_azimutal.m` |
+| DFT 2D, Hann, espectro de potência | `espectro_medio.m` |
+| Média azimutal (Durall) | `media_azimutal.m` |
 | Log, *top-hat*, limiarização | `segmentar_picos.m` |
-| Componentes conexos e descritor (50 valores) | `descritor_picos.m` |
-| Compressão JPEG (robustez) | `degradar.m` |
-| Ferramenta de visualização | `analisar_imagem.m` |
+| Picos v1 (componentes conexos, 50 valores) | `descritor_picos.m` |
+| **Picos v2 (30 harmônicos sem N/2)** | `harmonicos.m` |
+| JPEG e redimensionamento | `condicao.m`, `degradar.m` |
+| Ferramenta | `analisar_imagem.m` |
 
-## Resultados (AUC)
-| Descritor | RAISE→RAISE* | RAISE→DIV2K | RAISE→Kodak |
-|---|---|---|---|
-| Azimutal (Durall) | 0,96 | 0,74 | 0,83 |
-| Picos (proposta) | 0,94 | 0,57 | 0,52 |
-| Combinação | **0,99** | 0,74 | 0,74 |
-| Harmônicos sem N/2 (exploratório) | 0,81 | **0,79** | **0,76** |
+## Resultados (9.761 imagens, AUC)
+| Método | Geral | Sem RAISE no treino | JPEG Q75 | OpenFake (JPEG nativo) |
+|---|---|---|---|---|
+| Durall | 0,846 | 0,454 | 0,837 | 0,661 |
+| Picos v2 (proposta) | 0,827 | **0,836** | 0,720 | 0,346 |
+| Durall + v2 | **0,906** | 0,698 | **0,857** | 0,404 |
 
-\* base de fotos reais no treino → no teste. O desempenho em uma única base é inflado por
-um vestígio compatível com a câmera (pico em N/2). Detalhes em `artigo/artigo.pdf`.
+Em JPEG nativo o método **não** é confiável: a compressão cria a mesma grade em fotos reais.
+A pasta `v1/` guarda os experimentos iniciais (750 imagens).
 
-![Ferramenta](resultados/analise_stable-diffusion-xl.png)
-
-## Referência principal
-DURALL, R.; KEUPER, M.; KEUPER, J. *Watch Your Up-Convolution*. CVPR 2020. arXiv:2003.01826.
-
-Desenvolvido com auxílio do Claude Code (Anthropic); ver a declaração no artigo.
+![Mapas de picos](resultados/v2/mapas.png)
