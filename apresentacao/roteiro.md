@@ -45,9 +45,9 @@ As 158 medidas alimentam uma regressão logística. O processamento é em GNU Oc
 ## 11. Viés de aquisição (1 min 15 s) ⭐
 *(Ponto forte: fale devagar.)*
 
-"Nos testes iniciais, com uma única base real, a fusão chegou a 0,99. Investiguei e encontrei um fator de confusão: as fotos RAISE têm picos em N/2, compatíveis com a interpolação do mosaico de Bayer.
+"Ao treinar com uma única base de fotos reais, encontrei um fator de confusão: as fotos RAISE têm picos em N/2, compatíveis com a interpolação do mosaico de Bayer.
 
-Testei fotos RAISE redimensionadas, o que atenua essa marca. Na versão inicial, os falsos positivos foram de 12% para 76%: o detector usava a marca da câmera como sinal de foto real. Excluindo o N/2, a taxa fica estável, de 23% para 22%."
+Testei fotos RAISE redimensionadas, o que atenua essa marca. Usando os harmônicos em N/2, os falsos positivos vão de 12% para 76%: o detector usava a marca da câmera como sinal de foto real. Excluindo o N/2, a taxa fica estável, de 23% para 22%."
 
 ## 12. Generalização (45 s)
 "Aqui, cada base real fica fora do treino uma vez. Sem a RAISE, Durall cai para 0,45, abaixo do acaso, e os picos sem N/2 mantêm 0,84. Entre os métodos treinados, é o mais estável nesse cenário."
@@ -74,14 +74,13 @@ No resultado geral, a fusão é melhor: 0,91 contra 0,81. Já na base RAISE, o d
 ---
 
 # Perguntas prováveis
-- **Seu método é melhor que o Beyond Spectral Peaks?** "Depende. A fusão vence no geral, mas ele é melhor na base RAISE e em JPEG da internet. E uma versão dele que normalizei chega a 0,84 no geral, acima dos meus picos isolados."
+- **Seu método é melhor que o Beyond Spectral Peaks?** "Depende. A fusão vence no geral, mas ele é melhor na base RAISE e em JPEG da internet. E o detector deles, com uma normalização minha, chega a 0,84 no geral, acima dos meus picos isolados."
 - **Ele foi o código original?** "Não. Reproduzi pela fórmula do artigo, com recortes menores."
 - **A ideia é original?** "Os picos já são conhecidos, inclusive no Synthbuster. Minha contribuição é a medida por *top-hat*, a análise do viés em N/2 e a fusão."
 - **É estado da arte?** "Não. O estado da arte usa redes profundas. Priorizei interpretabilidade e baixo custo."
 - **Por que mediana?** "É um filtro não linear que preserva bordas. Na subtração, resta principalmente o ruído fino."
 - **Por que *top-hat*, e não um limiar?** "O fundo do espectro varia com a frequência. O *top-hat* remove esse fundo antes da medida."
 - **Por que regressão logística?** "É linear e interpretável. SVM e *random forest* deram resultado parecido."
-- **Por que o resultado caiu de 0,99 para 0,91?** "O primeiro usava uma única base real e era inflado pelo viés da câmera."
 - **Por que não usar Otsu, previsto no pré-projeto?** "Otsu supõe duas classes no histograma, e os picos são raros demais para formar uma."
 - **Por que não separou o JPEG?** "Tentei. Descontar a compressão não funcionou. Analisar o desenho da grade, em vez da força, elevou a AUC na OpenFake de 0,41 para 0,78, mas reduziu de 0,83 para 0,67 nas imagens sem JPEG. É promissor, porém preliminar."
 - **O Bayer foi provado?** "Não. O redimensionamento apoia a hipótese, mas a origem é inferida."

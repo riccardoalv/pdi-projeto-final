@@ -3,7 +3,7 @@ import sys, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from sklearn.metrics import roc_curve
 V = "resultados/v2/"; r = lambda n: pd.read_csv(V + n + ".csv")
-ME = ["Durall (azimutal)", "Picos v1 (com N/2)", "Picos v2 (sem N/2)", "Durall + picos v2"]; RO = ["Durall", "Picos v1", "Picos v2", "Durall + v2"]
+ME = ["Durall (azimutal)", "Picos v1 (com N/2)", "Picos v2 (sem N/2)", "Durall + picos v2"]; RO = ["Durall", "Picos com N/2", "Picos", "Durall + picos"]
 def vg(x, n=2): return f"{x:.{n}f}".replace(".", ",")
 def tudo(escuro):
     ink, sub, bg, grid = ("#eef2fb", "#9fb0d0", "none", "#26324f") if escuro else ("#191919", "#555555", "white", "#e3e3e3")
@@ -20,8 +20,8 @@ def tudo(escuro):
     ax.plot([0, 1], [0, 1], ":", color=sub, lw=1); ax.set(xlabel="Falsos positivos", ylabel="Verdadeiros positivos", xlim=(0, 1), ylim=(0, 1.01)); ax.legend(frameon=False, loc="lower right"); sv(f, "roc")
     # troca de base
     d = r("troca_base"); bs = ["real_clic", "real_div2k", "real_raise"]; f, ax = plt.subplots(figsize=(7.6 * z, 4.3 * z))
-    for i, m in enumerate(ME):
-        y = [d[(d.base_fora == b) & (d.metodo == m)].AUC.item() for b in bs]; x = np.arange(3) + (i - 1.5) * .2; ax.bar(x, y, .18, color=C[i], label=RO[i])
+    for j, i in enumerate((0, 2, 3)):
+        m = ME[i]; y = [d[(d.base_fora == b) & (d.metodo == m)].AUC.item() for b in bs]; x = np.arange(3) + (j - 1) * .26; ax.bar(x, y, .24, color=C[i], label=RO[i])
         for xx, yy in zip(x, y): ax.text(xx, yy + .012, vg(yy), ha="center", fontsize=10 if escuro else 5.6, color=ink)
     ax.axhline(.5, color=sub, ls=":", lw=1); ax.set_xticks(range(3), ["CLIC fora", "DIV2K fora", "RAISE fora"]); ax.set(ylim=(0, 1.12), ylabel="AUC"); ax.grid(axis="x", visible=False); ax.legend(frameon=False, ncol=4, loc="upper center", fontsize=10 if escuro else 6.3, columnspacing=1, handlelength=1); sv(f, "troca")
     # JPEG

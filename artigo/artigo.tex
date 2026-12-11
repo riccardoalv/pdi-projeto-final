@@ -46,7 +46,7 @@ OpenFake & JPEG; 9 geradores recentes & 878 & 2.392 & teste externo\\\bottomrule
 
 \textbf{Referência (Durall).} Tons de cinza, blocos $256\times256$, espectro $P$ médio e média azimutal (128 valores).
 
-\textbf{Proposta (picos).} (1) Resíduo $r=I-\operatorname{med}_{3\times3}(I)$; (2) $S=\log(1+P)$ com janela de Hann; (3) \textit{top-hat} $T$ com disco de raio 3 e borda circular, pois o espectro da DFT é periódico; (4) medida dos picos. Na \textbf{v1}, $T$ é limiarizado em $\mu+3\sigma$, rotulado em componentes conexos e descrito por 50 valores, que incluem o contraste dos 33 harmônicos $kN/8$ não redundantes. Na \textbf{v2}, usa-se a resposta de $T$ em $N=512$ em apenas 30 harmônicos, \emph{sem os três em $N/2$}, por motivo discutido na Seção~4. Entre nove variantes da v2, escolheu-se a de maior AUC na troca de base; as três com $N=512$ diferem em até 0,002.
+\textbf{Proposta (picos).} (1) Resíduo $r=I-\operatorname{med}_{3\times3}(I)$; (2) $S=\log(1+P)$ com janela de Hann; (3) \textit{top-hat} $T$ com disco de raio 3 e borda circular, pois o espectro da DFT é periódico; (4) medida dos picos. O descritor é a resposta de $T$, com $N=512$, em 30 harmônicos $kN/8$, \emph{sem os três em $N/2$}, por motivo discutido na Seção~4. Entre nove configurações, escolheu-se a de maior AUC na troca de base; as três com $N=512$ diferem em até 0,002. Para comparação, avalia-se um descritor \emph{com $N/2$}, de 50 valores: $T$ limiarizado em $\mu+3\sigma$, medidas dos componentes conexos e contraste dos 33 harmônicos.
 
 \textbf{Avaliação.} Regressão logística com pesos iguais entre reais e IA e entre bases. Validação cruzada de 5 \textit{folds} \emph{por cena}, e IC de 95\% por \textit{bootstrap} das cenas. Testes adicionais: base real fora do treino, gerador fora do treino, oito degradações com JPEG e teste externo.
 
@@ -61,15 +61,15 @@ OpenFake & JPEG; 9 geradores recentes & 878 & 2.392 & teste externo\\\bottomrule
 \includegraphics[width=.95\textwidth]{analise_midjourney-v5.png}
 \caption{Ferramenta aplicada a uma imagem do Midjourney v5.}\label{fig:ferr}\end{figure}
 
-\textbf{Desempenho geral.} A combinação supera os métodos isolados em todas as métricas (Tabela~\ref{tab:princ}). Os picos v2 sozinhos têm AUC menor que Durall, mas detectam mais imagens quando se toleram só 5\% de falsos positivos (0,503 contra 0,416). Usar apenas as 15 medidas de segmentação da v1 dá 0,681: o que discrimina é a resposta nos harmônicos, não a contagem de picos. Trocar a regressão por SVM ou \textit{random forest} mantém a combinação entre 0,898 e 0,906.
+\textbf{Desempenho geral.} A combinação supera os métodos isolados em todas as métricas (Tabela~\ref{tab:princ}). Os picos sozinhos têm AUC menor que Durall, mas detectam mais imagens quando se toleram só 5\% de falsos positivos (0,503 contra 0,416). Usar apenas as 15 medidas de segmentação do descritor com $N/2$ dá 0,681: o que discrimina é a resposta nos harmônicos, não a contagem de picos. Trocar a regressão por SVM ou \textit{random forest} mantém a combinação entre 0,898 e 0,906.
 \begin{table}[ht]\centering\small
 \caption{Base controlada. VP@5\%: taxa de verdadeiros positivos a 5\% de falsos positivos.}\label{tab:princ}
 \setlength{\tabcolsep}{4pt}\begin{tabular}{lcccccccc}\toprule
 Método & AUC [IC 95\%] & Acur. & Prec. & Rev. & Espec. & F1 & MCC & VP@5\%\\\midrule
 Durall & 0,846 [0,832; 0,858] & 0,771 & 0,767 & 0,777 & 0,765 & 0,772 & 0,542 & 0,416\\
-Picos v1 & 0,860 [0,850; 0,868] & 0,777 & 0,787 & 0,760 & 0,795 & 0,774 & 0,555 & 0,535\\
-Picos v2 & 0,827 [0,817; 0,837] & 0,743 & 0,761 & 0,708 & 0,778 & 0,734 & 0,487 & 0,503\\
-Durall + v2 & \textbf{0,906} [0,898; 0,915] & \textbf{0,821} & \textbf{0,824} & \textbf{0,815} & \textbf{0,826} & \textbf{0,820} & \textbf{0,642} & \textbf{0,643}\\\bottomrule
+Picos com $N/2$ & 0,860 [0,850; 0,868] & 0,777 & 0,787 & 0,760 & 0,795 & 0,774 & 0,555 & 0,535\\
+Picos & 0,827 [0,817; 0,837] & 0,743 & 0,761 & 0,708 & 0,778 & 0,734 & 0,487 & 0,503\\
+Durall + picos & \textbf{0,906} [0,898; 0,915] & \textbf{0,821} & \textbf{0,824} & \textbf{0,815} & \textbf{0,826} & \textbf{0,820} & \textbf{0,642} & \textbf{0,643}\\\bottomrule
 \end{tabular}\end{table}
 
 \textbf{Por gerador.} A combinação vai de 0,970 (SD 1.3) a 0,695 (DALL-E 2), no qual os picos equivalem ao acaso (0,488). Com o gerador fora do treino, a média é 0,875, contra 0,807 de Durall. A Figura~\ref{fig:ger} mostra que os picos superam Durall justamente em geradores mais novos, como SD 3 e Imagen 3. Os arquivos do Firefly são JPEG na origem, o que pode inflar seu resultado.
@@ -78,37 +78,37 @@ Durall + v2 & \textbf{0,906} [0,898; 0,915] & \textbf{0,821} & \textbf{0,824} & 
 \includegraphics[width=.56\textwidth]{v2/geradores.pdf}
 \caption{AUC por gerador na base controlada.}\label{fig:ger}\end{figure}
 
-\textbf{O vestígio da câmera.} Treinada com RAISE, a v1 acusa 12,2\% das fotos RAISE, mas 76,1\% das RAISE \emph{redimensionadas}; a v2, 22,9\% e 22,2\%. O contraste do pico em $(N/2,N/2)$ cai de 2,35 para $-0{,}07$ com o redimensionamento. Isso indica que a v1 (e, em parte, Durall, que vai de 13,5\% a 75,0\%) confunde ``sem vestígio do sensor'', compatível com a interpolação de Bayer, com ``gerada por IA''. Daí a exclusão de $N/2$ na v2. Sem RAISE no treino (Figura~\ref{fig:curvas}a), Durall cai a 0,454 e a v2 mantém 0,836.
+\textbf{O vestígio da câmera.} Treinado com RAISE, o descritor com $N/2$ acusa 12,2\% das fotos RAISE, mas 76,1\% das RAISE \emph{redimensionadas}; o proposto, 22,9\% e 22,2\%. O contraste do pico em $(N/2,N/2)$ cai de 2,35 para $-0{,}07$ com o redimensionamento. Isso indica que o descritor com $N/2$ (e, em parte, Durall, que vai de 13,5\% a 75,0\%) confunde ``sem vestígio do sensor'', compatível com a interpolação de Bayer, com ``gerada por IA''. Daí a exclusão de $N/2$. Sem RAISE no treino (Figura~\ref{fig:curvas}a), Durall cai a 0,454 e os picos mantêm 0,836.
 \begin{figure}[ht]\centering
 \includegraphics[width=.47\textwidth]{v2/troca.pdf}\hfill\includegraphics[width=.37\textwidth]{v2/jpeg.pdf}
 \caption{(a) AUC com a base real fora do treino; (b) AUC sob JPEG.}\label{fig:curvas}\end{figure}
 
-\textbf{JPEG.} A Tabela~\ref{tab:jpeg} mostra oito degradações em 1.985 imagens, com treino sem JPEG. A v2 é a mais sensível: 0,833 sem compressão e 0,661 com qualidade 50. Deslocar a grade ou comprimir duas vezes custa pouco além da própria qualidade 75. Reduzir a imagem e recomprimir derruba todos os métodos, embora ali reste um único bloco de análise. Incluir JPEG no treino ajuda só em parte: com qualidade 75, a combinação vai de 0,857 a 0,871.
+\textbf{JPEG.} A Tabela~\ref{tab:jpeg} mostra oito degradações em 1.985 imagens, com treino sem JPEG. Os picos são os mais sensíveis: 0,833 sem compressão e 0,661 com qualidade 50. Deslocar a grade ou comprimir duas vezes custa pouco além da própria qualidade 75. Reduzir a imagem e recomprimir derruba todos os métodos, embora ali reste um único bloco de análise. Incluir JPEG no treino ajuda só em parte: com qualidade 75, a combinação vai de 0,857 a 0,871.
 \begin{table}[ht]\centering\small
 \caption{AUC sob JPEG. Duplo: qualidades 90 e 75. Desl.: grade deslocada, qualidade 75. Red.: redução a 75\% e qualidade 85.}\label{tab:jpeg}
 \setlength{\tabcolsep}{4pt}\begin{tabular}{lccccccccc}\toprule
 Método & Sem & Q95 & Q90 & Q85 & Q75 & Q50 & Duplo & Desl. & Red.\\\midrule
 Durall & 0,857 & 0,856 & 0,861 & 0,839 & 0,837 & 0,818 & 0,837 & 0,838 & \textbf{0,633}\\
-Picos v2 & 0,833 & 0,796 & 0,756 & 0,735 & 0,720 & 0,661 & 0,707 & 0,708 & 0,514\\
-Durall + v2 & \textbf{0,911} & \textbf{0,895} & \textbf{0,880} & \textbf{0,867} & \textbf{0,857} & \textbf{0,819} & \textbf{0,848} & \textbf{0,839} & 0,610\\\bottomrule
+Picos & 0,833 & 0,796 & 0,756 & 0,735 & 0,720 & 0,661 & 0,707 & 0,708 & 0,514\\
+Durall + picos & \textbf{0,911} & \textbf{0,895} & \textbf{0,880} & \textbf{0,867} & \textbf{0,857} & \textbf{0,819} & \textbf{0,848} & \textbf{0,839} & 0,610\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{Teste externo.} Na OpenFake, o detector treinado na base controlada falha: AUC de 0,661 (Durall), 0,346 (picos v2) e 0,404 (combinação). Abaixo de 0,5, a resposta se inverte, e a Figura~\ref{fig:mapas} traz um indício: parte das fotos reais da OpenFake exibe a grade $kN/8$ completa. O JPEG é a explicação natural, por usar blocos $8\times8$, mas recomprimir as imagens na qualidade estimada quase não recriou essa grade, e sua origem segue em aberto. Treinando na própria OpenFake, a combinação chega a 0,882, mas a base é enviesada: a qualidade JPEG estimada, sozinha, separa as classes com AUC de 0,891.
+\textbf{Teste externo.} Na OpenFake, o detector treinado na base controlada falha: AUC de 0,661 (Durall), 0,346 (picos) e 0,404 (combinação). Abaixo de 0,5, a resposta se inverte, e a Figura~\ref{fig:mapas} traz um indício: parte das fotos reais da OpenFake exibe a grade $kN/8$ completa. O JPEG é a explicação natural, por usar blocos $8\times8$, mas recomprimir as imagens na qualidade estimada quase não recriou essa grade, e sua origem segue em aberto. Treinando na própria OpenFake, a combinação chega a 0,882, mas a base é enviesada: a qualidade JPEG estimada, sozinha, separa as classes com AUC de 0,891.
 
-\textbf{Comparação com detector de picos.} Reproduziu-se o detector de \cite{mandelli}: resíduo por Laplaciano da Gaussiana, magnitude da DFT e média na grade $N/8$, sem treino (Tabela~\ref{tab:mandelli}). A combinação proposta é melhor no geral, mas ele vence na RAISE, por não aprender o viés da base, e os picos v2 perdem dele sob JPEG. Normalizado pela média do espectro, adaptação nossa, ele chega a 0,842 no geral, acima da v2. Difere do original por usar recortes de $512\times512$.
+\textbf{Comparação com detector de picos.} Reproduziu-se o detector de \cite{mandelli}: resíduo por Laplaciano da Gaussiana, magnitude da DFT e média na grade $N/8$, sem treino (Tabela~\ref{tab:mandelli}). A combinação proposta é melhor no geral, mas ele vence na RAISE, por não aprender o viés da base, e os picos perdem dele sob JPEG. Normalizado pela média do espectro, adaptação nossa, ele chega a 0,842 no geral, acima dos picos. Difere do original por usar recortes de $512\times512$.
 \begin{table}[ht]\centering\small
 \caption{AUC frente ao detector de picos de Mandelli et al. (2025).}\label{tab:mandelli}
 \begin{tabular}{lcccc}\toprule
 Método & Geral & RAISE fora do treino & JPEG Q50 & OpenFake\\\midrule
 Durall & 0,846 & 0,454 & 0,818 & \textbf{0,661}\\
-Picos v2 & 0,827 & 0,836 & 0,661 & 0,346\\
-Durall + v2 & \textbf{0,906} & 0,698 & \textbf{0,819} & 0,404\\
+Picos & 0,827 & 0,836 & 0,661 & 0,346\\
+Durall + picos & \textbf{0,906} & 0,698 & \textbf{0,819} & 0,404\\
 Mandelli et al. & 0,807 & \textbf{0,909} & 0,793 & 0,516\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{Tentativa de separação.} Descontar a grade por recompressão, variante fixada antes do teste, não ajudou (0,403 na OpenFake). Entre as 12 variantes exploradas, usar razões entre grupos de harmônicos, treinadas com JPEG, elevou a AUC na OpenFake a 0,782 (v2 no mesmo protocolo: 0,409), mas a reduziu de 0,825 para 0,671 sem JPEG. O ganho é exploratório e pode refletir em parte o viés de compressão.
+\textbf{Tentativa de separação.} Descontar a grade por recompressão, variante fixada antes do teste, não ajudou (0,403 na OpenFake). Entre as 12 variantes exploradas, usar razões entre grupos de harmônicos, treinadas com JPEG, elevou a AUC na OpenFake a 0,782 (picos no mesmo protocolo: 0,409), mas a reduziu de 0,825 para 0,671 sem JPEG. O ganho é exploratório e pode refletir em parte o viés de compressão.
 
-\textbf{Limitações.} Em JPEG nativo o método não é utilizável sem novo treino; a origem Bayer do pico é inferida; a variante v2 foi escolhida na própria base controlada; e recortes centrais ignoram o resto da imagem.
+\textbf{Limitações.} Em JPEG nativo o método não é utilizável sem novo treino; a origem Bayer do pico é inferida; a configuração dos picos foi escolhida na própria base controlada; e recortes centrais ignoram o resto da imagem.
 
 \section{Considerações finais e trabalhos futuros}
 O método de referência foi reproduzido, e os picos morfológicos o complementam. O principal aprendizado é metodológico: a avaliação em uma só base real esconde que o detector pode reconhecer a câmera, e a interpretabilidade do descritor permitiu achar e corrigir essa causa. O limite da abordagem são as imagens JPEG, em que os picos deixam de ser exclusivos dos geradores. Trabalhos futuros: esclarecer a origem da grade em fotos JPEG, confirmar as razões entre harmônicos em bases sem viés de compressão e analisar a imagem inteira.
