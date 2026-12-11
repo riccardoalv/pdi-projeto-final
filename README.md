@@ -6,7 +6,7 @@ Projeto final de Processamento de Imagens, Ciência da Computação, UNIR, 2026.
 Reproduz a média azimutal do espectro (Durall et al., CVPR 2020) e a compara com um
 descritor que **segmenta os picos** do espectro do resíduo de ruído por morfologia.
 
-> É uma ferramenta de inspeção e estudo. **Não use o escore como prova** de que uma imagem é de IA.
+> É uma ferramenta de inspeção e estudo. **Não use o *score* como prova** de que uma imagem é de IA.
 
 ## Instalação
 Com Nix: `nix develop path:$PWD`. Sem Nix: GNU Octave 11 + pacote `image`;

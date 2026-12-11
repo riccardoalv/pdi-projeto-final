@@ -1,7 +1,7 @@
 function r = analisar_imagem(arq, saida)
     % Ferramenta de visualizacao: analisar_imagem("foto.png")
     % Mostra imagem, residuo, espectro, top-hat e picos segmentados, com o
-    % escore do classificador. Salva em PNG. E uma ferramenta de INSPECAO.
+    % score do classificador. Salva em PNG. E uma ferramenta de INSPECAO.
     pkg load image
     raiz = fullfile(fileparts(mfilename("fullpath")), "..");
     if nargin < 2
@@ -42,7 +42,7 @@ function r = analisar_imagem(arq, saida)
         title(t{i}, "fontsize", 11);
     end
     axes("position", [0 0.88 1 0.1], "visible", "off");
-    text(0.5, 0.5, sprintf("%s  |  escore combinado %.2f  (azimutal %.2f, picos %.2f)", v, r.combinado, r.azimutal, r.picos), ...
+    text(0.5, 0.5, sprintf("%s  |  score combinado %.2f  (azimutal %.2f, picos %.2f)", v, r.combinado, r.azimutal, r.picos), ...
          "horizontalalignment", "center", "fontsize", 12);
     print(f, saida, "-dpng", "-r100");
     close(f);

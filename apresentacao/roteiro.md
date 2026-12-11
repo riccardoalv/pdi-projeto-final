@@ -59,7 +59,7 @@ Testei fotos RAISE redimensionadas, o que atenua essa marca. Na versão inicial,
 "Na OpenFake, a AUC dos picos é 0,35. Abaixo de 0,5, a ordenação se inverte: as fotos reais respondem mais forte nos harmônicos e são acusadas de IA. Testei se era só o JPEG, mas recomprimir as imagens quase não recriou a grade, então a causa segue em aberto. Treinando na própria base, a fusão chega a 0,88, mas pode estar aprendendo a qualidade da compressão."
 
 ## 15. Demonstração (45 s)
-"Estes são escores da fusão em cenas fora do treino, com limiar de 50%. São sete acertos e um falso negativo: a imagem do SD-XL, com 18%, passou por real. Os exemplos são ilustrativos; a avaliação estatística é a dos slides anteriores."
+"Estes são *scores* da fusão em cenas fora do treino, com limiar de 50%. São sete acertos e um falso negativo: a imagem do SD-XL, com 18%, passou por real. Os exemplos são ilustrativos; a avaliação estatística é a dos slides anteriores."
 
 *(Se pedirem para ver rodando, na pasta `projeto_final`: `./analisar.sh exemplos/midjourney-v5.png`)*
 
