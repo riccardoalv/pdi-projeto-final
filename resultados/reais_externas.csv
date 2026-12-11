@@ -1,0 +1,21 @@
+base,jpeg,n,descritor,taxa_falso_positivo
+real_kodak,q0,24,Azimutal (baseline),0.7500
+real_kodak,q0,24,Residuo + azimutal,0.9583
+real_kodak,q0,24,Imagem + picos,0.9583
+real_kodak,q0,24,Residuo + picos (proposta),0.9167
+real_kodak,q0,24,Baseline + proposta,0.9167
+real_kodak,q75,24,Azimutal (baseline),0.5417
+real_kodak,q75,24,Residuo + azimutal,0.6250
+real_kodak,q75,24,Imagem + picos,1.0000
+real_kodak,q75,24,Residuo + picos (proposta),1.0000
+real_kodak,q75,24,Baseline + proposta,0.9167
+real_div2k,q0,100,Azimutal (baseline),0.8100
+real_div2k,q0,100,Residuo + azimutal,0.6700
+real_div2k,q0,100,Imagem + picos,0.9000
+real_div2k,q0,100,Residuo + picos (proposta),0.8900
+real_div2k,q0,100,Baseline + proposta,0.9200
+real_div2k,q75,100,Azimutal (baseline),0.6600
+real_div2k,q75,100,Residuo + azimutal,0.5000
+real_div2k,q75,100,Imagem + picos,0.8800
+real_div2k,q75,100,Residuo + picos (proposta),0.8800
+real_div2k,q75,100,Baseline + proposta,0.8500

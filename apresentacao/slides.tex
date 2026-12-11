@@ -1,0 +1,64 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[brazil]{babel}\usepackage{booktabs,amsmath}
+\graphicspath{{../resultados/}}
+\definecolor{u}{HTML}{103B7A}\usecolortheme[named=u]{structure}\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\footnotesize\color{gray}\insertframenumber\,/\,\inserttotalframenumber\hspace{4mm}\vspace{2mm}}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\title{Detecção de imagens geradas por IA por uma assinatura morfológica de picos espectrais}
+\author{Ricardo Alves da Silva}\institute{Processamento de Imagens -- Ciência da Computação -- UNIR}\date{Dezembro de 2026}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{O problema: distinguir foto de imagem gerada}
+\begin{itemize}\setlength{\itemsep}{4mm}
+\item Imagens sintéticas servem a desinformação e fraude
+\item Redes profundas detectam bem, mas explicam pouco
+\item Geradores \textbf{ampliam} a imagem internamente e isso deixa padrões periódicos
+\item Padrão periódico no espaço = \textbf{pico} no espectro de Fourier
+\end{itemize}\end{frame}
+\begin{frame}{Artigo base: Durall et al. (CVPR 2020)}
+\textit{Watch Your Up-Convolution}\\[4mm]
+\begin{center}imagem $\rightarrow$ DFT 2D $\rightarrow$ \textbf{média em anéis} $\rightarrow$ vetor 1D $\rightarrow$ classificador\end{center}\vspace{4mm}
+\begin{itemize}\setlength{\itemsep}{3mm}\item Simples, interpretável e reproduzível
+\item \textbf{Limitação:} um pico isolado se dilui entre centenas de pontos do anel
+\item \textbf{Pergunta:} localizar os picos detecta melhor?\end{itemize}\end{frame}
+\begin{frame}{Proposta: segmentar os picos do espectro}
+\begin{enumerate}\setlength{\itemsep}{1.5mm}
+\item \textbf{Filtro de mediana $3\times3$}: $r=I-\mathrm{med}(I)$ remove a cena
+\item \textbf{Fourier + Hann + log}: espectro do resíduo
+\item \textbf{\textit{Top-hat} branco}: $T=S-(S\circ b)$ isola picos estreitos
+\item \textbf{Limiarização} $\mu+3\sigma$ e componentes conexos
+\item \textbf{Descritor}: 50 valores, incluindo os harmônicos $kN/8$
+\end{enumerate}\vspace{2mm}
+\includegraphics[width=\textwidth]{analise_stable-diffusion-xl.png}\end{frame}
+\begin{frame}{Experimento}
+\begin{itemize}\setlength{\itemsep}{3mm}
+\item \textbf{150 cenas pareadas}: foto RAISE + SD 1.4, SD-XL, Midjourney v5 e DALL-E 3 (750 imagens)
+\item Recorte central $512\times512$, \textbf{sem reamostrar}
+\item GNU Octave (processamento) + Python (classificação)
+\item Validação cruzada \textbf{por cena}: a mesma cena nunca está no treino e no teste
+\item Reais extras, só para pôr o detector à prova: DIV2K (100) e Kodak (24)
+\end{itemize}\end{frame}
+\begin{frame}{Demonstração}\centering\Large\texttt{./analisar.sh exemplos/midjourney-v5.png}\\[5mm]
+\includegraphics[width=\textwidth]{analise_midjourney-v5.png}\end{frame}
+\begin{frame}{Sozinha, a proposta não vence; combinada, melhora}
+\begin{columns}\column{.45\textwidth}\begin{tabular}{lc}\toprule Descritor & AUC\\\midrule Azimutal (Durall) & 0,967\\ Picos (proposta) & 0,949\\ \textbf{Combinação} & \textbf{0,993}\\\bottomrule\end{tabular}\\[4mm]
+{\small Ganho da combinação: $+0{,}025$\\IC 95\%: $[0{,}014;\ 0{,}038]$\\[3mm] JPEG derruba os picos: 0,949 $\rightarrow$ 0,581}
+\column{.55\textwidth}\includegraphics[width=\textwidth]{roc_jpeg.png}\end{columns}\end{frame}
+\begin{frame}{Mas o detector aprendeu ``IA'' ou aprendeu ``RAISE''?}
+\centering Ao testar com fotos reais do DIV2K, \textbf{87\% foram acusadas de IA}\\[2mm]
+\includegraphics[width=.88\textwidth]{vies_bases.png}\\
+{\small O pico $N/2$ é compatível com a interpolação Bayer da câmera: o detector parece reconhecer \textbf{a câmera}}\end{frame}
+\begin{frame}{Sem os picos em $N/2$: menor, porém estável}
+\centering\begin{tabular}{lccc}\toprule AUC (treino $\rightarrow$ teste) & RAISE$\rightarrow$RAISE & RAISE$\rightarrow$DIV2K & RAISE$\rightarrow$Kodak\\\midrule
+Azimutal (Durall) & 0,96 & 0,74 & 0,83\\ Picos (proposta) & 0,94 & 0,57 & 0,52\\ Combinação & 0,99 & 0,74 & 0,74\\ \textbf{Harmônicos sem $N/2$} & \textbf{0,81} & \textbf{0,79} & \textbf{0,76}\\\bottomrule\end{tabular}\\[6mm]
+Análise exploratória: precisa ser confirmada em bases novas\end{frame}
+\begin{frame}{Limitações e trabalhos futuros}
+\begin{columns}[t]\column{.48\textwidth}\textbf{Limitações}\begin{itemize}\item Sensível a JPEG\item 150 cenas; só 24 fotos Kodak\item Geradores de até 2023\item Origem Bayer inferida\end{itemize}
+\column{.48\textwidth}\textbf{Próximos passos}\begin{itemize}\item Mais bases reais no treino\item Geradores recentes\item Somar blocos de forma coerente\item Treinar com JPEG\end{itemize}\end{columns}\end{frame}
+\begin{frame}{Conclusão}
+\begin{enumerate}\setlength{\itemsep}{5mm}
+\item O método de Durall foi \textbf{reproduzido} em modelos de difusão
+\item Picos \textbf{complementam} a média azimutal, não a substituem
+\item Uma AUC de \textbf{0,99 em uma só base engana}: por ser interpretável, o descritor mostrou o porquê
+\end{enumerate}\vspace{6mm}\centering\Large Obrigado!\end{frame}
+\end{document}

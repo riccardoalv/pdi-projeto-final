@@ -1,0 +1,11 @@
+dados/
+resultados/csv/*_k*.csv
+resultados/csv/*_r[0-9].csv
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.nav
+*.out
+*.snm
+*.toc
