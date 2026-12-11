@@ -1,4 +1,4 @@
-# Roteiro técnico: 16 slides, 11 a 13 minutos
+# Roteiro técnico: 17 slides, 12 a 14 minutos
 
 O que está *(em itálico, entre parênteses)* é para fazer, não para falar.
 
@@ -50,7 +50,7 @@ As 158 medidas alimentam uma regressão logística. O processamento é em GNU Oc
 Testei fotos RAISE redimensionadas, o que atenua essa marca. Na versão inicial, os falsos positivos foram de 12% para 76%: o detector usava a marca da câmera como sinal de foto real. Excluindo o N/2, a taxa fica estável, de 23% para 22%."
 
 ## 12. Generalização (45 s)
-"Aqui, cada base real fica fora do treino uma vez. Sem a RAISE, Durall cai para 0,45, abaixo do acaso, e os picos sem N/2 mantêm 0,84. É a principal evidência de robustez da proposta."
+"Aqui, cada base real fica fora do treino uma vez. Sem a RAISE, Durall cai para 0,45, abaixo do acaso, e os picos sem N/2 mantêm 0,84. Entre os métodos treinados, é o mais estável nesse cenário."
 
 ## 13. Limitação: JPEG (45 s)
 "O JPEG aplica a DCT em blocos de 8 por 8 e quantiza os coeficientes. Isso pode introduzir picos nas mesmas frequências que analiso. O mapa mostra fotos reais da OpenFake com essa grade, mas a origem exata ainda não foi confirmada. Com qualidade 50, a AUC dos picos cai de 0,83 para 0,66, e a da fusão, de 0,91 para 0,82."
@@ -58,17 +58,24 @@ Testei fotos RAISE redimensionadas, o que atenua essa marca. Na versão inicial,
 ## 14. Validação externa (45 s)
 "Na OpenFake, a AUC dos picos é 0,35. Abaixo de 0,5, a ordenação se inverte: as fotos reais respondem mais forte nos harmônicos e são acusadas de IA. Testei se era só o JPEG, mas recomprimir as imagens quase não recriou a grade, então a causa segue em aberto. Treinando na própria base, a fusão chega a 0,88, mas pode estar aprendendo a qualidade da compressão."
 
-## 15. Demonstração (45 s)
+## 15. Comparação com Beyond Spectral Peaks (1 min)
+"Comparei com o detector de Mandelli et al., de 2025, que usa só a média dos picos na grade N/8, sem treino. Reproduzi o método a partir do artigo e testei nas mesmas imagens.
+
+No resultado geral, a fusão é melhor: 0,91 contra 0,81. Já na base RAISE, o detector deles chega a 0,91, contra 0,84 dos meus picos. Como ele não é treinado, não aprende o viés da câmera. Com JPEG, ele também resiste melhor que os meus picos isolados."
+
+## 16. Demonstração (45 s)
 "Estes são *scores* da fusão em cenas fora do treino, com limiar de 50%. São sete acertos e um falso negativo: a imagem do SD-XL, com 18%, passou por real. Os exemplos são ilustrativos; a avaliação estatística é a dos slides anteriores."
 
 *(Se pedirem para ver rodando, na pasta `projeto_final`: `./analisar.sh exemplos/midjourney-v5.png`)*
 
-## 16. Conclusão (45 s)
+## 17. Conclusão (45 s)
 "A hipótese se confirma em parte: os picos complementam a média azimutal, mas não a substituem. A análise também mostrou que avaliar em uma única base real superestima o desempenho. A principal limitação são as imagens JPEG, e o próximo passo é investigar a grade que aparece nelas. Obrigado, fico à disposição."
 
 ---
 
 # Perguntas prováveis
+- **Seu método é melhor que o Beyond Spectral Peaks?** "Depende. A fusão vence no geral, mas ele é melhor na base RAISE e em JPEG da internet. E uma versão dele que normalizei chega a 0,84 no geral, acima dos meus picos isolados."
+- **Ele foi o código original?** "Não. Reproduzi pela fórmula do artigo, com recortes menores."
 - **A ideia é original?** "Os picos já são conhecidos, inclusive no Synthbuster. Minha contribuição é a medida por *top-hat*, a análise do viés em N/2 e a fusão."
 - **É estado da arte?** "Não. O estado da arte usa redes profundas. Priorizei interpretabilidade e baixo custo."
 - **Por que mediana?** "É um filtro não linear que preserva bordas. Na subtração, resta principalmente o ruído fino."

@@ -20,6 +20,12 @@ octave tests/run_tests.m                   # testes
 Os arquivos de `exemplos/`, exceto `real_kodak.png`, podem pertencer ao treino do
 modelo da ferramenta: servem para demonstrar as etapas, não para medir acerto.
 
+## Página de teste
+```sh
+./web.sh        # depois abra http://127.0.0.1:8000
+```
+Roda cinco métodos localmente; a imagem não sai do computador.
+
 ## Referência principal
 DURALL, R.; KEUPER, M.; KEUPER, J. *Watch Your Up-Convolution*. CVPR 2020. arXiv:2003.01826.
 
@@ -47,14 +53,16 @@ python3 python/figuras.py
 | Picos v1 (componentes conexos, 50 valores) | `descritor_picos.m` |
 | **Picos v2 (30 harmônicos sem N/2)** | `harmonicos.m` |
 | JPEG e redimensionamento | `condicao.m`, `degradar.m` |
-| Ferramenta | `analisar_imagem.m` |
+| Detector linear de Mandelli et al. | `detector_linear.m` |
+| Ferramenta e página web | `analisar_imagem.m`, `analisar_web.m`, `web/` |
 
 ## Resultados (9.761 imagens, AUC)
 | Método | Geral | Sem RAISE no treino | JPEG Q75 | OpenFake (JPEG nativo) |
 |---|---|---|---|---|
 | Durall | 0,846 | 0,454 | 0,837 | 0,661 |
-| Picos v2 (proposta) | 0,827 | **0,836** | 0,720 | 0,346 |
+| Picos v2 (proposta) | 0,827 | 0,836 | 0,720 | 0,346 |
 | Durall + v2 | **0,906** | 0,698 | **0,857** | 0,404 |
+| Mandelli et al. (2025), reproduzido | 0,807 | **0,909** | 0,813 | 0,516 |
 
 Em JPEG nativo o método **não** é confiável: parte das fotos reais da OpenFake exibe picos nas mesmas frequências, e a origem não está confirmada.
 A pasta `v1/` guarda os experimentos iniciais (750 imagens).

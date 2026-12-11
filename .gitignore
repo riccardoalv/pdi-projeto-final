@@ -11,3 +11,4 @@ resultados/csv2/
 *.out
 *.snm
 *.toc
+octave-workspace

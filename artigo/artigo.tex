@@ -21,7 +21,7 @@ Image generators leave periodic traces in the Fourier spectrum. Durall et al. (2
 \section{Introdução}
 Imagens sintéticas fotorrealistas facilitam a desinformação e a fraude. Detectores por redes profundas são precisos, mas pouco interpretáveis e frágeis diante de geradores não vistos. Uma alternativa é procurar os traços de baixo nível do próprio processo de geração: as ampliações (\textit{upsampling}) das redes deixam padrões periódicos~\cite{odena}, visíveis como picos no espectro.
 
-\cite{durall} classificam a média azimutal do espectro de potência. \cite{frank} usam a DCT; \cite{corvi} mostram picos no espectro do resíduo de modelos de difusão; e \cite{bammey} propõe o Synthbuster, explorando esses picos. A limitação investigada aqui é que a média em anéis preserva o \emph{raio} e descarta a \emph{posição} dos picos.
+\cite{durall} classificam a média azimutal do espectro de potência. \cite{frank} usam a DCT; \cite{corvi} mostram picos no espectro do resíduo de modelos de difusão; \cite{bammey} propõe o Synthbuster, que explora esses picos; e \cite{mandelli} avaliam um detector linear só com eles. \cite{grommelt} alertam para o viés de JPEG nas bases. A limitação investigada aqui é que a média em anéis preserva o \emph{raio} e descarta a \emph{posição} dos picos.
 
 \textbf{Objetivos:} (i) reproduzir o método de \cite{durall} em geradores recentes; (ii) propor e avaliar um descritor morfológico de picos; (iii) medir sua robustez a JPEG, a geradores não vistos e à troca da base de fotos reais; e (iv) oferecer uma ferramenta que mostre a evidência da decisão.
 
@@ -95,6 +95,17 @@ Durall + v2 & \textbf{0,911} & \textbf{0,895} & \textbf{0,880} & \textbf{0,867} 
 
 \textbf{Teste externo.} Na OpenFake, o detector treinado na base controlada falha: AUC de 0,661 (Durall), 0,346 (picos v2) e 0,404 (combinação). Abaixo de 0,5, a resposta se inverte, e a Figura~\ref{fig:mapas} traz um indício: parte das fotos reais da OpenFake exibe a grade $kN/8$ completa. O JPEG é a explicação natural, por usar blocos $8\times8$, mas recomprimir as imagens na qualidade estimada quase não recriou essa grade, e sua origem segue em aberto. Treinando na própria OpenFake, a combinação chega a 0,882, mas a base é enviesada: a qualidade JPEG estimada, sozinha, separa as classes com AUC de 0,891.
 
+\textbf{Comparação com detector de picos.} Reproduziu-se o detector de \cite{mandelli}: resíduo por Laplaciano da Gaussiana, magnitude da DFT e média na grade $N/8$, sem treino (Tabela~\ref{tab:mandelli}). A combinação proposta é melhor no geral, mas ele vence na RAISE, por não aprender o viés da base, e os picos v2 perdem dele sob JPEG. Normalizado pela média do espectro, adaptação nossa, ele chega a 0,842 no geral, acima da v2. Difere do original por usar recortes de $512\times512$.
+\begin{table}[ht]\centering\small
+\caption{AUC frente ao detector de picos de Mandelli et al. (2025).}\label{tab:mandelli}
+\begin{tabular}{lcccc}\toprule
+Método & Geral & RAISE fora do treino & JPEG Q50 & OpenFake\\\midrule
+Durall & 0,846 & 0,454 & 0,818 & \textbf{0,661}\\
+Picos v2 & 0,827 & 0,836 & 0,661 & 0,346\\
+Durall + v2 & \textbf{0,906} & 0,698 & \textbf{0,819} & 0,404\\
+Mandelli et al. & 0,807 & \textbf{0,909} & 0,793 & 0,516\\\bottomrule
+\end{tabular}\end{table}
+
 \textbf{Tentativa de separação.} Descontar a grade por recompressão, variante fixada antes do teste, não ajudou (0,403 na OpenFake). Entre as 12 variantes exploradas, usar razões entre grupos de harmônicos, treinadas com JPEG, elevou a AUC na OpenFake a 0,782 (v2 no mesmo protocolo: 0,409), mas a reduziu de 0,825 para 0,671 sem JPEG. O ganho é exploratório e pode refletir em parte o viés de compressão.
 
 \textbf{Limitações.} Em JPEG nativo o método não é utilizável sem novo treino; a origem Bayer do pico é inferida; a variante v2 foi escolhida na própria base controlada; e recortes centrais ignoram o resto da imagem.
@@ -112,8 +123,10 @@ O método de referência foi reproduzido, e os picos morfológicos o complementa
 \bibitem[Durall et al. 2020]{durall} Durall, R., Keuper, M. e Keuper, J. (2020). Watch Your Up-Convolution: CNN Based Generative Deep Neural Networks Are Failing to Reproduce Spectral Distributions. \textit{CVPR}, p. 7887--7896.
 \bibitem[Frank et al. 2020]{frank} Frank, J. et al. (2020). Leveraging Frequency Analysis for Deep Fake Image Recognition. \textit{ICML}.
 \bibitem[Gonzalez e Woods 2018]{gonzalez} Gonzalez, R. C. e Woods, R. E. (2018). \textit{Digital Image Processing}. Pearson, 4. ed.
+\bibitem[Grommelt et al. 2024]{grommelt} Grommelt, P. et al. (2024). Fake or JPEG? Revealing Common Biases in Generated Image Detection Datasets. arXiv:2403.17608.
 \bibitem[Livernoche et al. 2025]{openfake} Livernoche, V. et al. (2025). OpenFake: An Open Dataset and Platform Toward Real-World Deepfake Detection. arXiv:2509.09495.
 \bibitem[marco-willi s.d.]{sbplus} marco-willi (s.d.). Synthbuster-plus [conjunto de dados]. \url{https://huggingface.co/datasets/marco-willi/synthbuster-plus}.
+\bibitem[Mandelli et al. 2025]{mandelli} Mandelli, S. et al. (2025). Beyond Spectral Peaks: Interpreting the Cues Behind Synthetic Image Detection. arXiv:2510.05633.
 \bibitem[Odena et al. 2016]{odena} Odena, A., Dumoulin, V. e Olah, C. (2016). Deconvolution and Checkerboard Artifacts. \textit{Distill}.
 \bibitem[Popescu e Farid 2005]{popescu} Popescu, A. C. e Farid, H. (2005). Exposing Digital Forgeries in Color Filter Array Interpolated Images. \textit{IEEE Trans. Signal Processing}, 53(10):3948--3959.
 \bibitem[Rombach et al. 2022]{rombach} Rombach, R. et al. (2022). High-Resolution Image Synthesis with Latent Diffusion Models. \textit{CVPR}, p. 10674--10685.
